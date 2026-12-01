@@ -1,3 +1,6 @@
+<img width="1919" height="1030" alt="image" src="https://github.com/user-attachments/assets/c8982449-8444-48a4-bca3-f877906895f1" />
+
+
 # Radar ROS 2 Stream (UNO Q ultrasonic radar → ROS 2 Jazzy / RViz2)
 
 An Arduino UNO Q sweeps an HC-SR04 ultrasonic sensor on an SG90 servo across **−75° … +75° in
