@@ -1,0 +1,9 @@
+# App Lab build cache
+.cache/
+# PC build/test outputs
+pc/ros2_ws/build/
+pc/ros2_ws/install/
+pc/ros2_ws/log/
+pc/data/
+__pycache__/
+*.pyc

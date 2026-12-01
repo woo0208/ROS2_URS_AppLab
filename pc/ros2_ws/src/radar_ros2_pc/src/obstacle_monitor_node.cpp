@@ -1,0 +1,408 @@
+// obstacle_monitor: subscribes to /scan and the receiver's per-scan metadata, computes risk and
+// approach, publishes RViz markers and alert topics, and logs raw + summary CSV files.
+
+#include <chrono>
+#include <cmath>
+#include <cstdlib>
+#include <ctime>
+#include <filesystem>
+#include <limits>
+#include <map>
+#include <memory>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include <diagnostic_msgs/msg/diagnostic_array.hpp>
+#include <diagnostic_msgs/msg/diagnostic_status.hpp>
+#include <diagnostic_msgs/msg/key_value.hpp>
+#include <rclcpp/rclcpp.hpp>
+#include <sensor_msgs/msg/laser_scan.hpp>
+#include <std_msgs/msg/float32.hpp>
+#include <std_msgs/msg/string.hpp>
+#include <visualization_msgs/msg/marker_array.hpp>
+
+#include "radar_ros2_pc/csv_writer.hpp"
+#include "radar_ros2_pc/marker_builder.hpp"
+#include "radar_ros2_pc/obstacle_analysis.hpp"
+
+namespace radar_ros2_pc {
+namespace {
+using diagnostic_msgs::msg::DiagnosticArray;
+using diagnostic_msgs::msg::DiagnosticStatus;
+using diagnostic_msgs::msg::KeyValue;
+using sensor_msgs::msg::LaserScan;
+
+constexpr double kRadToDeg = 180.0 / M_PI;
+
+const std::vector<std::string> kRawHeader = {
+    "scan_id", "timestamp", "ros_stamp_ns", "session_id", "sample_index", "angle_deg", "distance_mm",
+    "valid", "failure_reason", "echo_us", "minimum_distance_m", "risk_level", "approach_status",
+    "connection_status"};
+const std::vector<std::string> kSummaryHeader = {
+    "scan_id", "timestamp", "ros_stamp_ns", "session_id", "mcu_scan_id", "complete", "sample_count",
+    "valid_count", "minimum_distance_m", "minimum_angle_deg", "risk_level", "raw_risk_level",
+    "approach_status", "approach_angle_deg", "approach_change_m", "approach_consecutive_scans",
+    "history_scans", "connection_status", "event"};
+
+int64_t to_ns(const builtin_interfaces::msg::Time &t) {
+  return static_cast<int64_t>(t.sec) * 1000000000LL + t.nanosec;
+}
+
+std::string iso_utc(int64_t ns) {
+  const std::time_t sec = static_cast<std::time_t>(ns / 1000000000LL);
+  std::tm tm{};
+  gmtime_r(&sec, &tm);
+  char buf[40];
+  std::strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%S", &tm);
+  char out[48];
+  std::snprintf(out, sizeof(out), "%s.%03dZ", buf, static_cast<int>((ns / 1000000LL) % 1000));
+  return out;
+}
+
+std::string fixed(double v, int digits) {
+  char buf[32];
+  std::snprintf(buf, sizeof(buf), "%.*f", digits, v);
+  return buf;
+}
+
+std::vector<std::string> split(const std::string &s, char sep) {
+  std::vector<std::string> out;
+  std::string item;
+  std::istringstream in(s);
+  while (std::getline(in, item, sep)) out.push_back(item);
+  if (!s.empty() && s.back() == sep) out.emplace_back();
+  return out;
+}
+
+std::string derived_failure(float r, double range_min, double range_max) {
+  if (is_valid_range(r, range_min, range_max)) return "";
+  if (std::isnan(r)) return "invalid";
+  if (std::isinf(r)) return r > 0 ? "no_return" : "too_near";
+  return r < range_min ? "too_near" : "too_far";
+}
+
+struct ScanInfo {
+  std::map<std::string, std::string> values;
+  std::string get(const std::string &key) const {
+    auto it = values.find(key);
+    return it == values.end() ? "" : it->second;
+  }
+};
+
+struct PendingRecord {
+  int64_t stamp_ns;
+  rclcpp::Time received;
+  ScanInput scan;
+  AnalysisResult result;
+  std::string connection;
+};
+}  // namespace
+
+class ObstacleMonitor : public rclcpp::Node {
+public:
+  ObstacleMonitor() : Node("obstacle_monitor") {
+    AnalysisParams p;
+    p.danger_distance_m = declare_parameter("danger_distance_m", p.danger_distance_m);
+    p.warning_distance_m = declare_parameter("warning_distance_m", p.warning_distance_m);
+    p.hysteresis_m = declare_parameter("hysteresis_m", p.hysteresis_m);
+    p.approach_min_decrease_m = declare_parameter("approach_min_decrease_m", p.approach_min_decrease_m);
+    p.approach_max_decrease_m = declare_parameter("approach_max_decrease_m", p.approach_max_decrease_m);
+    p.approach_consecutive = static_cast<int>(declare_parameter("approach_consecutive_scans", 2));
+    p.history_size = static_cast<std::size_t>(declare_parameter("history_size", 10));
+    scan_timeout_s_ = declare_parameter("scan_timeout_s", 3.5);
+    p.max_scan_gap_s = scan_timeout_s_;
+    if (p.warning_distance_m <= p.danger_distance_m || p.approach_consecutive < 1 || p.history_size < 1) {
+      throw std::invalid_argument("invalid thresholds: need warning > danger, consecutive >= 1, history >= 1");
+    }
+    analyzer_ = std::make_unique<ObstacleAnalyzer>(p);
+
+    style_.frame_id = declare_parameter("frame_id", std::string("radar_link"));
+    style_.lifetime_s = declare_parameter("marker_lifetime_s", 3.0);
+    style_.danger_m = p.danger_distance_m;
+    style_.warning_m = p.warning_distance_m;
+
+    const bool csv_enabled = declare_parameter("csv_enabled", true);
+    std::string dir = declare_parameter("csv_output_dir", std::string(""));
+    if (dir.empty()) {
+      const char *home = std::getenv("HOME");
+      dir = std::string(home ? home : ".") + "/radar_ros2_data";
+    } else if (dir.rfind("~/", 0) == 0) {
+      const char *home = std::getenv("HOME");
+      dir = std::string(home ? home : ".") + dir.substr(1);
+    }
+    if (csv_enabled) {
+      const std::string tag = make_run_tag();
+      raw_csv_ = std::make_unique<AsyncCsvWriter>(create_unique_csv(dir, "radar_raw", tag), kRawHeader);
+      summary_csv_ = std::make_unique<AsyncCsvWriter>(create_unique_csv(dir, "radar_summary", tag), kSummaryHeader);
+      RCLCPP_INFO(get_logger(), "CSV logging to %s and %s", raw_csv_->path().c_str(), summary_csv_->path().c_str());
+    }
+
+    markers_pub_ = create_publisher<visualization_msgs::msg::MarkerArray>("/radar/markers", rclcpp::QoS(10));
+    risk_pub_ = create_publisher<std_msgs::msg::String>("/radar/risk_level", rclcpp::QoS(10));
+    approach_pub_ = create_publisher<std_msgs::msg::String>("/radar/approach_status", rclcpp::QoS(10));
+    min_pub_ = create_publisher<std_msgs::msg::Float32>("/radar/min_distance", rclcpp::QoS(10));
+    alert_pub_ = create_publisher<DiagnosticArray>("/radar/obstacle_alert", rclcpp::QoS(10));
+
+    scan_sub_ = create_subscription<LaserScan>("/scan", rclcpp::SensorDataQoS(),
+                                               [this](LaserScan::ConstSharedPtr msg) { on_scan(*msg); });
+    info_sub_ = create_subscription<DiagnosticArray>("/radar/scan_info", rclcpp::QoS(50).reliable(),
+                                                     [this](DiagnosticArray::ConstSharedPtr msg) { on_info(*msg); });
+    conn_sub_ = create_subscription<std_msgs::msg::String>(
+        "/radar/connection_status", rclcpp::QoS(1).reliable().transient_local(),
+        [this](std_msgs::msg::String::ConstSharedPtr msg) { on_connection(msg->data); });
+    timer_ = create_wall_timer(std::chrono::milliseconds(200), [this] { on_timer(); });
+
+    publish_expired("waiting for /scan");
+    RCLCPP_INFO(get_logger(), "Thresholds: DANGER <= %.2f m, WARNING <= %.2f m, hysteresis %.2f m; approach: "
+                "%d decreases >= %.2f m; history %zu scans; timeout %.1f s",
+                p.danger_distance_m, p.warning_distance_m, p.hysteresis_m, p.approach_consecutive,
+                p.approach_min_decrease_m, p.history_size, scan_timeout_s_);
+  }
+
+  ~ObstacleMonitor() override {
+    flush_pending(true);
+    if (raw_csv_) raw_csv_->flush();
+    if (summary_csv_) summary_csv_->flush();
+  }
+
+private:
+  void on_scan(const LaserScan &msg) {
+    if (msg.header.frame_id != style_.frame_id) {
+      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000, "/scan frame '%s' != expected '%s'",
+                           msg.header.frame_id.c_str(), style_.frame_id.c_str());
+    }
+    ScanInput scan;
+    scan.stamp_s = rclcpp::Time(msg.header.stamp).seconds();
+    scan.angle_min = msg.angle_min;
+    scan.angle_increment = msg.angle_increment;
+    scan.range_min = msg.range_min;
+    scan.range_max = msg.range_max;
+    scan.ranges = msg.ranges;
+    style_.range_max_m = msg.range_max;
+    if (!scan.ranges.empty()) {
+      style_.fov_min_rad = msg.angle_min;
+      style_.fov_max_rad = msg.angle_min + msg.angle_increment * static_cast<double>(scan.ranges.size() - 1);
+    }
+
+    const AnalysisResult result = analyzer_->update(scan);
+    last_scan_time_ = now();
+    expired_ = false;
+    if (!result.reset_reason.empty()) {
+      RCLCPP_INFO(get_logger(), "Analysis history reset (%s)", result.reset_reason.c_str());
+    }
+    log_transitions(result);
+
+    const int64_t stamp_ns = to_ns(msg.header.stamp);
+    StatusInfo status{connection_, ""};
+    auto info_it = infos_.find(stamp_ns);
+    if (info_it != infos_.end()) status.scan_id = info_it->second.get("scan_id");
+    markers_pub_->publish(build_scan_markers(result, scan, analyzer_->history(), style_, status, msg.header.stamp));
+    publish_alerts(result, status.scan_id, msg.header.stamp);
+
+    PendingRecord rec{stamp_ns, now(), std::move(scan), result, connection_};
+    if (info_it != infos_.end()) {
+      write_records(rec, &info_it->second);
+      infos_.erase(info_it);
+    } else {
+      pending_.push_back(std::move(rec));
+    }
+  }
+
+  void on_info(const DiagnosticArray &msg) {
+    if (msg.status.empty()) return;
+    ScanInfo info;
+    for (const auto &kv : msg.status.front().values) info.values[kv.key] = kv.value;
+    const int64_t stamp_ns = to_ns(msg.header.stamp);
+    for (auto it = pending_.begin(); it != pending_.end(); ++it) {
+      if (it->stamp_ns == stamp_ns) {
+        write_records(*it, &info);
+        pending_.erase(it);
+        return;
+      }
+    }
+    infos_[stamp_ns] = std::move(info);
+    while (infos_.size() > 64) infos_.erase(infos_.begin());
+  }
+
+  void on_connection(const std::string &state) {
+    if (state == connection_) return;
+    RCLCPP_INFO(get_logger(), "Receiver connection: %s -> %s", connection_.c_str(), state.c_str());
+    connection_ = state;
+    if (state != "CONNECTED") {
+      expire("connection " + state);
+    }
+  }
+
+  void on_timer() {
+    flush_pending(false);
+    if (!expired_ && last_scan_time_ && (now() - *last_scan_time_).seconds() > scan_timeout_s_) {
+      expire("no /scan for " + fixed(scan_timeout_s_, 1) + " s");
+    }
+  }
+
+  void expire(const std::string &reason) {
+    if (expired_) return;
+    expired_ = true;
+    flush_pending(true);
+    analyzer_->reset(reason);
+    RCLCPP_WARN(get_logger(), "Data expired (%s): markers cleared, risk/approach UNKNOWN", reason.c_str());
+    publish_expired(reason);
+    AnalysisResult unknown;
+    publish_alerts(unknown, "", now());
+    if (summary_csv_) {
+      const int64_t ns = now().nanoseconds();
+      summary_csv_->write_row({"", iso_utc(ns), std::to_string(ns), "", "", "", "", "", "", "", "UNKNOWN", "UNKNOWN",
+                               "UNKNOWN", "", "", "", "0", connection_, "data_expired: " + reason});
+    }
+  }
+
+  void publish_expired(const std::string &reason) {
+    markers_pub_->publish(build_expired_markers(style_, reason, now()));
+  }
+
+  void log_transitions(const AnalysisResult &r) {
+    if (r.risk != last_risk_) {
+      RCLCPP_INFO(get_logger(), "Risk %s -> %s (min %s m)", to_string(last_risk_), to_string(r.risk),
+                  r.min_distance_m ? fixed(*r.min_distance_m, 3).c_str() : "n/a");
+      last_risk_ = r.risk;
+    }
+    if (r.approach != last_approach_) {
+      if (r.approach == ApproachStatus::kApproaching && r.approach_evidence) {
+        RCLCPP_WARN(get_logger(), "APPROACHING at %+.0f deg: %.2f m -> %.2f m over %d scans",
+                    r.approach_evidence->angle_rad * kRadToDeg, r.approach_evidence->start_m,
+                    r.approach_evidence->latest_m, r.approach_evidence->consecutive);
+      } else {
+        RCLCPP_INFO(get_logger(), "Approach %s -> %s", to_string(last_approach_), to_string(r.approach));
+      }
+      last_approach_ = r.approach;
+    }
+  }
+
+  void publish_alerts(const AnalysisResult &r, const std::string &scan_id, const builtin_interfaces::msg::Time &stamp) {
+    std_msgs::msg::String s;
+    s.data = to_string(r.risk);
+    risk_pub_->publish(s);
+    s.data = to_string(r.approach);
+    approach_pub_->publish(s);
+    std_msgs::msg::Float32 d;
+    d.data = r.min_distance_m ? static_cast<float>(*r.min_distance_m) : std::numeric_limits<float>::quiet_NaN();
+    min_pub_->publish(d);
+
+    DiagnosticArray arr;
+    arr.header.stamp = stamp;
+    arr.header.frame_id = style_.frame_id;
+    DiagnosticStatus st;
+    st.name = "radar/obstacle";
+    st.hardware_id = "uno-q-hc-sr04";
+    if (r.risk == RiskLevel::kUnknown) {
+      st.level = DiagnosticStatus::STALE;
+    } else if (r.risk == RiskLevel::kDanger) {
+      st.level = DiagnosticStatus::ERROR;
+    } else if (r.risk == RiskLevel::kWarning || r.approach == ApproachStatus::kApproaching) {
+      st.level = DiagnosticStatus::WARN;
+    } else {
+      st.level = DiagnosticStatus::OK;
+    }
+    st.message = std::string(to_string(r.risk)) + " / " + to_string(r.approach);
+    auto kv = [&st](const std::string &k, const std::string &v) {
+      KeyValue x;
+      x.key = k;
+      x.value = v;
+      st.values.push_back(x);
+    };
+    kv("scan_id", scan_id);
+    kv("risk_level", to_string(r.risk));
+    kv("minimum_distance_m", r.min_distance_m ? fixed(*r.min_distance_m, 3) : "");
+    kv("minimum_angle_deg", r.min_angle_rad ? fixed(*r.min_angle_rad * kRadToDeg, 1) : "");
+    kv("approach_status", to_string(r.approach));
+    kv("approach_angle_deg", r.approach_evidence ? fixed(r.approach_evidence->angle_rad * kRadToDeg, 1) : "");
+    kv("approach_change_m", r.approach_evidence ? fixed(r.approach_evidence->change_m, 3) : "");
+    kv("valid_count", std::to_string(r.valid_count));
+    kv("sample_count", std::to_string(r.sample_count));
+    kv("history_scans", std::to_string(r.history_scans));
+    kv("connection_status", connection_);
+    arr.status.push_back(st);
+    alert_pub_->publish(arr);
+  }
+
+  void flush_pending(bool all) {
+    const rclcpp::Time t = now();
+    while (!pending_.empty() && (all || (t - pending_.front().received).seconds() > 1.0)) {
+      write_records(pending_.front(), nullptr);  // metadata never arrived: derive what we can
+      pending_.erase(pending_.begin());
+    }
+  }
+
+  void write_records(const PendingRecord &rec, const ScanInfo *info) {
+    if (!raw_csv_ || !summary_csv_) return;
+    const auto &r = rec.result;
+    const std::string scan_id = info ? info->get("scan_id") : "";
+    const std::string session = info ? info->get("session_id") : "";
+    const std::string ts = iso_utc(rec.stamp_ns);
+    const std::string ns = std::to_string(rec.stamp_ns);
+    const std::string min_d = r.min_distance_m ? fixed(*r.min_distance_m, 3) : "";  // never 0 for invalid
+    const auto reasons = info ? split(info->get("failure_reasons"), ',') : std::vector<std::string>{};
+    const auto echo = info ? split(info->get("echo_us"), ',') : std::vector<std::string>{};
+    for (std::size_t i = 0; i < rec.scan.ranges.size(); ++i) {
+      const float range = rec.scan.ranges[i];
+      const bool valid = is_valid_range(range, rec.scan.range_min, rec.scan.range_max);
+      const double angle = (rec.scan.angle_min + static_cast<double>(i) * rec.scan.angle_increment) * kRadToDeg;
+      std::string reason = i < reasons.size() ? reasons[i] : derived_failure(range, rec.scan.range_min, rec.scan.range_max);
+      if (valid) reason.clear();
+      raw_csv_->write_row({scan_id, ts, ns, session, std::to_string(i), fixed(angle, 1),
+                           valid ? std::to_string(static_cast<int>(std::lround(range * 1000.0))) : "",
+                           valid ? "1" : "0", reason, i < echo.size() ? echo[i] : "", min_d, to_string(r.risk),
+                           to_string(r.approach), rec.connection});
+    }
+    const auto &ev = r.approach_evidence;
+    summary_csv_->write_row({scan_id, ts, ns, session, info ? info->get("mcu_scan_id") : "",
+                             info ? info->get("complete") : "", std::to_string(r.sample_count),
+                             std::to_string(r.valid_count), min_d,
+                             r.min_angle_rad ? fixed(*r.min_angle_rad * kRadToDeg, 1) : "", to_string(r.risk),
+                             to_string(r.raw_risk), to_string(r.approach),
+                             ev ? fixed(ev->angle_rad * kRadToDeg, 1) : "", ev ? fixed(ev->change_m, 3) : "",
+                             ev ? std::to_string(ev->consecutive) : "", std::to_string(r.history_scans),
+                             rec.connection,
+                             r.reset_reason.empty() ? (info ? "" : "metadata_missing") : "reset: " + r.reset_reason});
+  }
+
+  std::unique_ptr<ObstacleAnalyzer> analyzer_;
+  MarkerStyle style_;
+  double scan_timeout_s_ = 3.5;
+  std::unique_ptr<AsyncCsvWriter> raw_csv_;
+  std::unique_ptr<AsyncCsvWriter> summary_csv_;
+  std::string connection_ = "UNKNOWN";
+  std::optional<rclcpp::Time> last_scan_time_;
+  bool expired_ = true;
+  RiskLevel last_risk_ = RiskLevel::kUnknown;
+  ApproachStatus last_approach_ = ApproachStatus::kUnknown;
+  std::map<int64_t, ScanInfo> infos_;
+  std::vector<PendingRecord> pending_;
+
+  rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr markers_pub_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr risk_pub_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr approach_pub_;
+  rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr min_pub_;
+  rclcpp::Publisher<DiagnosticArray>::SharedPtr alert_pub_;
+  rclcpp::Subscription<LaserScan>::SharedPtr scan_sub_;
+  rclcpp::Subscription<DiagnosticArray>::SharedPtr info_sub_;
+  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr conn_sub_;
+  rclcpp::TimerBase::SharedPtr timer_;
+};
+
+}  // namespace radar_ros2_pc
+
+int main(int argc, char **argv) {
+  rclcpp::init(argc, argv);
+  int code = 0;
+  try {
+    rclcpp::spin(std::make_shared<radar_ros2_pc::ObstacleMonitor>());
+  } catch (const std::exception &e) {
+    RCLCPP_FATAL(rclcpp::get_logger("obstacle_monitor"), "%s", e.what());
+    code = 1;
+  }
+  rclcpp::shutdown();
+  return code;
+}

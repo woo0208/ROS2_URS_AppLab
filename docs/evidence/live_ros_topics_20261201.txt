@@ -1,0 +1,108 @@
+### topics
+/diagnostics
+/parameter_events
+/radar/approach_status
+/radar/connection_status
+/radar/markers
+/radar/min_distance
+/radar/obstacle_alert
+/radar/risk_level
+/radar/scan_info
+/rosout
+/scan
+### /scan
+header:
+  stamp:
+    sec: 1796126870
+    nanosec: 240267391
+  frame_id: radar_link
+angle_min: -1.3089969158172607
+angle_max: 1.3089969158172607
+angle_increment: 0.2617993950843811
+time_increment: 0.0860000029206276
+scan_time: 1.309000015258789
+range_min: 0.019999999552965164
+range_max: 2.0
+ranges:
+- 1.055999994277954
+- 1.0809999704360962
+- 0.9769999980926514
+- 0.7670000195503235
+- 0.7889999747276306
+- 0.6669999957084656
+- 0.7639999985694885
+- 0.781000018119812
+- 0.9160000085830688
+- .inf
+- .inf
+intensities: []
+---
+### /scan info
+Publisher count: 1
+Node name: radar_ws_receiver
+Node namespace: /
+Topic type: sensor_msgs/msg/LaserScan
+Topic type hash: RIHS01_64c191398013af96509d518dac71d5164f9382553fce5c1f8cca5be7924bd828
+  Reliability: BEST_EFFORT
+Subscription count: 1
+Node name: obstacle_monitor
+Node namespace: /
+Topic type: sensor_msgs/msg/LaserScan
+Topic type hash: RIHS01_64c191398013af96509d518dac71d5164f9382553fce5c1f8cca5be7924bd828
+  Reliability: BEST_EFFORT
+### rate
+average rate: 0.755
+	min: 1.324s max: 1.325s std dev: 0.00086s window: 2
+### alert
+header:
+  stamp:
+    sec: 1796126888
+    nanosec: 687706739
+  frame_id: radar_link
+status:
+- level: "\x01"
+  name: radar/obstacle
+  message: WARNING / APPROACHING
+  hardware_id: uno-q-hc-sr04
+  values:
+  - key: scan_id
+    value: '1147'
+  - key: risk_level
+    value: WARNING
+  - key: minimum_distance_m
+    value: '0.605'
+  - key: minimum_angle_deg
+    value: '75.0'
+  - key: approach_status
+    value: APPROACHING
+  - key: approach_angle_deg
+    value: '45.0'
+  - key: approach_change_m
+    value: '-0.668'
+  - key: valid_count
+    value: '10'
+  - key: sample_count
+    value: '11'
+  - key: history_scans
+    value: '10'
+  - key: connection_status
+    value: CONNECTED
+---
+### risk
+WARNING: topic [/radar/risk_level] does not appear to be published yet
+Could not determine the type for the passed topic
+### markers ns
+### run log
+[obstacle_monitor-2] [INFO] [1796126875.495897924] [obstacle_monitor]: Risk DANGER -> WARNING (min 0.793 m)
+[obstacle_monitor-2] [WARN] [1796126887.375785832] [obstacle_monitor]: APPROACHING at +45 deg: 1.46 m -> 1.09 m over 2 scans
+[radar_ws_receiver-1] [INFO] [1796126887.547860842] [radar_ws_receiver]: Receiver stats: state=CONNECTED {'connects': 1, 'disconnects': 0, 'messages': 54, 'scans_published': 24, 'heartbeats': 29, 'rejected': {}, 'out_of_order_reordered': 0, 'incomplete': 0}
+[obstacle_monitor-2] [INFO] [1796126890.013612473] [obstacle_monitor]: Approach APPROACHING -> NOT_APPROACHING
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT) again, ignoring...
+[INFO] [obstacle_monitor-2]: sending signal 'SIGINT' to process[obstacle_monitor-2]
+[INFO] [radar_ws_receiver-1]: sending signal 'SIGINT' to process[radar_ws_receiver-1]
+[obstacle_monitor-2] [INFO] [1796126890.371333831] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[obstacle_monitor-2] [INFO] [1796126890.387298073] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[radar_ws_receiver-1] KeyboardInterrupt
+[INFO] [obstacle_monitor-2]: process has finished cleanly [pid 44]
+[ERROR] [radar_ws_receiver-1]: process has died [pid 43, exit code -2, cmd '/home/arduino/ArduinoApps/radar-ros2/pc/ros2_ws/install/radar_ros2_pc/lib/radar_ros2_pc/radar_ws_receiver --ros-args -r __node:=radar_ws_receiver --params-file /home/arduino/ArduinoApps/radar-ros2/pc/ros2_ws/install/radar_ros2_pc/share/radar_ros2_pc/config/radar_pc.yaml --params-file /tmp/launch_params_yua7e9j2'].

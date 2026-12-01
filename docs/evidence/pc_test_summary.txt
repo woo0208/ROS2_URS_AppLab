@@ -1,0 +1,12 @@
+Summary: 1 package finished [11.3s]
+1/6 Test #1: test_obstacle_analysis ...........   Passed    0.47 sec
+2/6 Test #2: test_csv_writer ..................   Passed    0.52 sec
+3/6 Test #3: test_marker_builder ..............   Passed    0.47 sec
+4/6 Test #4: test_scan_schema .................   Passed    2.90 sec
+5/6 Test #5: test_pipeline ....................   Passed   18.56 sec
+6: disconnect at 4.7s, reconnect at 9.2s, 20 scans after; states=['CONNECTING', 'CONNECTED', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'CONNECTED', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'CONNECTED', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED']
+6/6 Test #6: test_reconnect ...................   Passed   31.85 sec
+Label Time Summary:
+Summary: 1 package finished [56.0s]
+Summary: 51 tests, 0 errors, 0 failures, 0 skipped
+[radar-pc] ALL TESTS PASSED

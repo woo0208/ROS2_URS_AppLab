@@ -1,0 +1,22 @@
+== Python syntax
+== Unit tests in ghcr.io/arduino/app-bricks/python-apps-base:0.13.2
+test_bad_index_and_angle_mismatch_counted (__main__.AssemblerTest.test_bad_index_and_angle_mismatch_counted) ... ok
+test_decode_config (__main__.AssemblerTest.test_decode_config) ... ok
+test_duplicate_sample_is_ignored (__main__.AssemblerTest.test_duplicate_sample_is_ignored) ... ok
+test_invalid_samples_have_reason_and_null_distance (__main__.AssemblerTest.test_invalid_samples_have_reason_and_null_distance) ... ok
+test_late_sample_after_flush_is_dropped (__main__.AssemblerTest.test_late_sample_after_flush_is_dropped) ... ok
+test_lost_scan_done_flushes_incomplete_on_next_id (__main__.AssemblerTest.test_lost_scan_done_flushes_incomplete_on_next_id) ... ok
+test_mcu_restart_keeps_linux_scan_ids_monotonic (__main__.AssemblerTest.test_mcu_restart_keeps_linux_scan_ids_monotonic) ... ok
+test_normal_scan_has_11_slots (__main__.AssemblerTest.test_normal_scan_has_11_slots) ... ok
+test_out_of_order_samples_are_slotted_by_index (__main__.AssemblerTest.test_out_of_order_samples_are_slotted_by_index) ... ok
+test_partial_scan_timeout (__main__.AssemblerTest.test_partial_scan_timeout) ... ok
+test_servo_fault_scan (__main__.AssemblerTest.test_servo_fault_scan) ... ok
+test_health_endpoint (__main__.StreamServerTest.test_health_endpoint) ... ok
+test_hello_latest_scan_and_live_scan (__main__.StreamServerTest.test_hello_latest_scan_and_live_scan) ... ok
+test_port_in_use_reports_error (__main__.StreamServerTest.test_port_in_use_reports_error) ... ok
+test_publish_without_clients_and_slow_client_bounded (__main__.StreamServerTest.test_publish_without_clients_and_slow_client_bounded) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 11.062s
+
+OK

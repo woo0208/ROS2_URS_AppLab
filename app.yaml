@@ -1,0 +1,10 @@
+# radar-ros2: UNO Q ultrasonic radar streamed to an external ROS 2 Jazzy PC.
+name: Radar ROS 2 Stream
+icon: 📡
+description: >-
+  Servo-swept HC-SR04 ultrasonic radar (11 samples, -75..+75 deg). The MCU scans
+  continuously; Linux streams each scan as JSON over WebSocket (port 8765) to an
+  external PC that publishes ROS 2 /scan and visualizes risk in RViz2.
+ports:
+  - 8765
+bricks: []

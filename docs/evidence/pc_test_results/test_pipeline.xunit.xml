@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="radar_ros2_pc.test_pipeline.launch" tests="3" failures="0" errors="0" time="12.49"><testsuite name="radar_ros2_pc.test_pipeline.launch.launch_tests" tests="3" failures="0" errors="0" skipped="0" time="12.49"><testcase classname="radar_ros2_pc.TestPipeline" name="test_end_to_end" time="12.452" /><testcase classname="radar_ros2_pc.TestCsvAfterShutdown" name="test_csv_files" time="0.037" /><testcase classname="radar_ros2_pc.TestCsvAfterShutdown" name="test_exit_codes" time="0.001" /></testsuite></testsuites>

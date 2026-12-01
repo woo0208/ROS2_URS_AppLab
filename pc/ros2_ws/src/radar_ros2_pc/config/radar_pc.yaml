@@ -1,0 +1,31 @@
+# Parameters for the external-PC pipeline. Edit board_host to your UNO Q's Wi-Fi address
+# (or pass board_host:=... to the launch file / scripts/run_pc.sh --host ...).
+radar_ws_receiver:
+  ros__parameters:
+    board_host: "192.168.0.194"
+    board_port: 8765
+    board_path: "/radar"
+    frame_id: "radar_link"
+    data_timeout_s: 3.0          # no message (scan or 1 Hz heartbeat) for this long -> reconnect
+    reconnect_min_s: 1.0
+    reconnect_max_s: 5.0
+    connect_timeout_s: 5.0
+    expected_sample_count: 11
+    angle_tolerance_deg: 0.5
+    range_min_m: 0.02
+    range_max_m: 2.0
+
+obstacle_monitor:
+  ros__parameters:
+    frame_id: "radar_link"
+    danger_distance_m: 0.50      # min valid distance <= 0.50 m -> DANGER
+    warning_distance_m: 1.00     # <= 1.00 m -> WARNING, otherwise SAFE; no valid sample -> UNKNOWN
+    hysteresis_m: 0.05           # lowering the level needs 0.05 m extra clearance
+    approach_min_decrease_m: 0.05
+    approach_max_decrease_m: 0.75
+    approach_consecutive_scans: 2
+    history_size: 10             # latest 10 scan cycles shown (current + 9 fading)
+    scan_timeout_s: 3.5          # no /scan for this long -> markers cleared, UNKNOWN, history reset
+    marker_lifetime_s: 3.0
+    csv_enabled: true
+    csv_output_dir: ""           # empty -> ~/radar_ros2_data ; files are never overwritten

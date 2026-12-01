@@ -1,0 +1,6162 @@
+{
+ "uri": "ws://192.168.0.194:8765/radar",
+ "hello": {
+  "type": "hello",
+  "schema": "radar-ros2.scan",
+  "schema_version": 1,
+  "session_id": "20261201T114304Z-1",
+  "server": "radar-ros2 (Arduino UNO Q)",
+  "geometry": {
+   "start_deg": -75,
+   "step_deg": 15,
+   "count": 11,
+   "min_range_mm": 20,
+   "max_range_mm": 2000
+  },
+  "firmware_config": {
+   "protocol_version": 1,
+   "start_deg": -75,
+   "step_deg": 15,
+   "count": 11,
+   "min_range_mm": 20,
+   "max_range_mm": 2000,
+   "settle_ms": 65,
+   "return_ms": 450,
+   "ping_interval_ms": 85,
+   "echo_rise_timeout_us": 6000,
+   "echo_width_timeout_us": 15000,
+   "servo_ok": 1,
+   "trig_pin": 7,
+   "echo_pin": 8,
+   "servo_pin": 9,
+   "uptime_ms": 5470,
+   "scans_completed": 3
+  },
+  "linux_time": 1796126682.783721
+ },
+ "scans": [
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 991,
+   "mcu_scan_id": 994,
+   "complete": true,
+   "linux_time": 1796126683.544032,
+   "sweep_ms": 863,
+   "period_ms": 1309,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6101,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1050,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6125,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 820,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4784,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 795,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4637,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 775,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4520,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 763,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4447,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 759,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4428,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 755,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4404,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 764,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4453,
+     "offset_ms": 686
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 508,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2961,
+     "offset_ms": 773
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 503,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2933,
+     "offset_ms": 859
+    }
+   ],
+   "_pc_receive_time": 1796126683.5471437
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 992,
+   "mcu_scan_id": 995,
+   "complete": true,
+   "linux_time": 1796126684.858702,
+   "sweep_ms": 862,
+   "period_ms": 1314,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1055,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6150,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1059,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6174,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1050,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6123,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1050,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6125,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 783,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4567,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 754,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4398,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 751,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4378,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 760,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4429,
+     "offset_ms": 601
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 767,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4475,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 765,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4458,
+     "offset_ms": 773
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 504,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2937,
+     "offset_ms": 859
+    }
+   ],
+   "_pc_receive_time": 1796126684.8618584
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 993,
+   "mcu_scan_id": 996,
+   "complete": true,
+   "linux_time": 1796126686.173007,
+   "sweep_ms": 862,
+   "period_ms": 1313,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1067,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6219,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6098,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1055,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6151,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 807,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4708,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 759,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4423,
+     "offset_ms": 344
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 754,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4398,
+     "offset_ms": 430
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 766,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4469,
+     "offset_ms": 516
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 747,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4354,
+     "offset_ms": 602
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 760,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4431,
+     "offset_ms": 688
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 518,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3020,
+     "offset_ms": 774
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 507,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2957,
+     "offset_ms": 859
+    }
+   ],
+   "_pc_receive_time": 1796126686.1766376
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 994,
+   "mcu_scan_id": 997,
+   "complete": true,
+   "linux_time": 1796126687.484331,
+   "sweep_ms": 860,
+   "period_ms": 1313,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1045,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6095,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1041,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6070,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1037,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6048,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 771,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4493,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 981,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5721,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 767,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4473,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 765,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4458,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 751,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4377,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 755,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4404,
+     "offset_ms": 686
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 498,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2906,
+     "offset_ms": 772
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 498,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2906,
+     "offset_ms": 857
+    }
+   ],
+   "_pc_receive_time": 1796126687.4868243
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 995,
+   "mcu_scan_id": 998,
+   "complete": true,
+   "linux_time": 1796126688.79858,
+   "sweep_ms": 861,
+   "period_ms": 1311,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1045,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6095,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6117,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 693,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4043,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 799,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4659,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 766,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4467,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 765,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4458,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 750,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4372,
+     "offset_ms": 516
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 762,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4446,
+     "offset_ms": 602
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 693,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4038,
+     "offset_ms": 688
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 495,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2887,
+     "offset_ms": 773
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 507,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2956,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126688.8023465
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 996,
+   "mcu_scan_id": 999,
+   "complete": true,
+   "linux_time": 1796126690.110568,
+   "sweep_ms": 860,
+   "period_ms": 1312,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1045,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6095,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6097,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6097,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1050,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6121,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 819,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4778,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1038,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6051,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 759,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4424,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 741,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4322,
+     "offset_ms": 601
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 663,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3868,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 506,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2949,
+     "offset_ms": 772
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 506,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2952,
+     "offset_ms": 857
+    }
+   ],
+   "_pc_receive_time": 1796126690.1143832
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 997,
+   "mcu_scan_id": 1000,
+   "complete": true,
+   "linux_time": 1796126691.425322,
+   "sweep_ms": 863,
+   "period_ms": 1311,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1045,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6091,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1040,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6067,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1053,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6139,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 762,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4441,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 782,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4560,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 762,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4441,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 757,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4416,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 782,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4558,
+     "offset_ms": 602
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 568,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3313,
+     "offset_ms": 688
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 507,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2954,
+     "offset_ms": 773
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 498,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2906,
+     "offset_ms": 860
+    }
+   ],
+   "_pc_receive_time": 1796126691.4291544
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 998,
+   "mcu_scan_id": 1001,
+   "complete": true,
+   "linux_time": 1796126692.73752,
+   "sweep_ms": 860,
+   "period_ms": 1314,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1056,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6160,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1073,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6259,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1040,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6062,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 821,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4790,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 764,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4457,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 744,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4339,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 765,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4458,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 761,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4437,
+     "offset_ms": 601
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 509,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2969,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 505,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2946,
+     "offset_ms": 772
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 493,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2877,
+     "offset_ms": 857
+    }
+   ],
+   "_pc_receive_time": 1796126692.7412732
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 999,
+   "mcu_scan_id": 1002,
+   "complete": true,
+   "linux_time": 1796126694.049202,
+   "sweep_ms": 859,
+   "period_ms": 1311,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1039,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6061,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1052,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6136,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1031,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6013,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1040,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6064,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 748,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4362,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 761,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4436,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 757,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4414,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 761,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4439,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 572,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3336,
+     "offset_ms": 686
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 510,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2976,
+     "offset_ms": 771
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 511,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2979,
+     "offset_ms": 856
+    }
+   ],
+   "_pc_receive_time": 1796126694.052938
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1000,
+   "mcu_scan_id": 1003,
+   "complete": true,
+   "linux_time": 1796126695.365163,
+   "sweep_ms": 864,
+   "period_ms": 1310,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1053,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6140,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1040,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6063,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1048,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6112,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 809,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4719,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 777,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4530,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 760,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4433,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 748,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4362,
+     "offset_ms": 516
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 761,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4436,
+     "offset_ms": 602
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 752,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4387,
+     "offset_ms": 688
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 513,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2991,
+     "offset_ms": 774
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 510,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2971,
+     "offset_ms": 861
+    }
+   ],
+   "_pc_receive_time": 1796126695.3692265
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1001,
+   "mcu_scan_id": 1004,
+   "complete": true,
+   "linux_time": 1796126696.679092,
+   "sweep_ms": 861,
+   "period_ms": 1315,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1048,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6109,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1056,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6159,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1073,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6254,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 830,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4837,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 765,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4458,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 743,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4333,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1042,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6077,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 778,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4535,
+     "offset_ms": 601
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 1077,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6282,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 647,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3771,
+     "offset_ms": 773
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 455,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2651,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126696.6831923
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1002,
+   "mcu_scan_id": 1005,
+   "complete": true,
+   "linux_time": 1796126697.991782,
+   "sweep_ms": 861,
+   "period_ms": 1312,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 906,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5282,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1048,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6110,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1048,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6111,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 775,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4520,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 779,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4541,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 439,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2557,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 764,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4456,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 631,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3682,
+     "offset_ms": 601
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 504,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2936,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 499,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2911,
+     "offset_ms": 773
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 504,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2936,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126697.9957576
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1003,
+   "mcu_scan_id": 1006,
+   "complete": true,
+   "linux_time": 1796126699.305417,
+   "sweep_ms": 862,
+   "period_ms": 1312,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1071,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6243,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1054,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6143,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1057,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6164,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1037,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6044,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 832,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4853,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 784,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4570,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 530,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3090,
+     "offset_ms": 516
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 92,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 535,
+     "offset_ms": 602
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 501,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2921,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 563,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3282,
+     "offset_ms": 774
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 497,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2897,
+     "offset_ms": 859
+    }
+   ],
+   "_pc_receive_time": 1796126699.3092172
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1004,
+   "mcu_scan_id": 1007,
+   "complete": true,
+   "linux_time": 1796126700.622477,
+   "sweep_ms": 864,
+   "period_ms": 1313,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 10,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1062,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6193,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1050,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6122,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1041,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6068,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 905,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5277,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 884,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5153,
+     "offset_ms": 344
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 761,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4439,
+     "offset_ms": 430
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 762,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4443,
+     "offset_ms": 517
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 762,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4444,
+     "offset_ms": 603
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 868,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5059,
+     "offset_ms": 689
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": null,
+     "valid": false,
+     "failure_reason": "echo_timeout",
+     "status_code": 2,
+     "echo_us": 15000,
+     "offset_ms": 775
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 513,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2994,
+     "offset_ms": 861
+    }
+   ],
+   "_pc_receive_time": 1796126700.6265512
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1005,
+   "mcu_scan_id": 1008,
+   "complete": true,
+   "linux_time": 1796126701.934497,
+   "sweep_ms": 860,
+   "period_ms": 1315,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1041,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6070,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6100,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1038,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6050,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1033,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6026,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 879,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5128,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 817,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4763,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 700,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4079,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 716,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4176,
+     "offset_ms": 599
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 1076,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6273,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 1218,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 7103,
+     "offset_ms": 771
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 440,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2567,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126701.9383013
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1006,
+   "mcu_scan_id": 1009,
+   "complete": true,
+   "linux_time": 1796126703.247246,
+   "sweep_ms": 861,
+   "period_ms": 1311,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1050,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6120,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1087,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6338,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 749,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4369,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1038,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6051,
+     "offset_ms": 258
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6102,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1033,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6026,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 979,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5711,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1042,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6078,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 423,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2469,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 407,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2375,
+     "offset_ms": 772
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 437,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2548,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126703.2512844
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1007,
+   "mcu_scan_id": 1010,
+   "complete": true,
+   "linux_time": 1796126704.555873,
+   "sweep_ms": 856,
+   "period_ms": 1312,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 10,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 253,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 1476,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 234,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 1362,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 868,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5059,
+     "offset_ms": 170
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 322,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 1876,
+     "offset_ms": 255
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 224,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 1307,
+     "offset_ms": 340
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 306,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 1786,
+     "offset_ms": 426
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1036,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6038,
+     "offset_ms": 511
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": null,
+     "valid": false,
+     "failure_reason": "echo_timeout",
+     "status_code": 2,
+     "echo_us": 15000,
+     "offset_ms": 597
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 284,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 1654,
+     "offset_ms": 683
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 322,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 1877,
+     "offset_ms": 768
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 336,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 1959,
+     "offset_ms": 854
+    }
+   ],
+   "_pc_receive_time": 1796126704.5596342
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1008,
+   "mcu_scan_id": 1011,
+   "complete": true,
+   "linux_time": 1796126705.869438,
+   "sweep_ms": 862,
+   "period_ms": 1307,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 10,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1055,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6154,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1051,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6127,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1059,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6177,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1050,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6121,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1071,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6244,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1041,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6070,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 378,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2202,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1008,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5879,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": null,
+     "valid": false,
+     "failure_reason": "echo_timeout",
+     "status_code": 2,
+     "echo_us": 15000,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 383,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2236,
+     "offset_ms": 771
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 682,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3975,
+     "offset_ms": 857
+    }
+   ],
+   "_pc_receive_time": 1796126705.873232
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1009,
+   "mcu_scan_id": 1012,
+   "complete": true,
+   "linux_time": 1796126707.181617,
+   "sweep_ms": 860,
+   "period_ms": 1313,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1042,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6078,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1042,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6075,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1067,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6222,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1043,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6080,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1039,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6056,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1043,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6082,
+     "offset_ms": 427
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 792,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4620,
+     "offset_ms": 513
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 837,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4879,
+     "offset_ms": 599
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 763,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4447,
+     "offset_ms": 684
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 523,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3051,
+     "offset_ms": 770
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 479,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2794,
+     "offset_ms": 857
+    }
+   ],
+   "_pc_receive_time": 1796126707.185386
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1010,
+   "mcu_scan_id": 1013,
+   "complete": true,
+   "linux_time": 1796126708.495582,
+   "sweep_ms": 861,
+   "period_ms": 1311,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1349,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 7866,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 761,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4439,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 883,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5147,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 852,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4970,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 829,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4836,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 774,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4515,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 779,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4540,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 795,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4637,
+     "offset_ms": 601
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 832,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4850,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 481,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2807,
+     "offset_ms": 772
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 486,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2833,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126708.4993393
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1011,
+   "mcu_scan_id": 1014,
+   "complete": true,
+   "linux_time": 1796126709.810373,
+   "sweep_ms": 862,
+   "period_ms": 1313,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6115,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1039,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6059,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 904,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5272,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1035,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6037,
+     "offset_ms": 258
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1048,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6113,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 901,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5252,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 827,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4822,
+     "offset_ms": 516
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1053,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6142,
+     "offset_ms": 602
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 494,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2879,
+     "offset_ms": 688
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 485,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2829,
+     "offset_ms": 774
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 481,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2803,
+     "offset_ms": 859
+    }
+   ],
+   "_pc_receive_time": 1796126709.8141413
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1012,
+   "mcu_scan_id": 1015,
+   "complete": true,
+   "linux_time": 1796126711.124045,
+   "sweep_ms": 862,
+   "period_ms": 1313,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1044,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6090,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1073,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6258,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 848,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4945,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 819,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4773,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 827,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4821,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 888,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5176,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 778,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4538,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1040,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6065,
+     "offset_ms": 602
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 488,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2844,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 488,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2843,
+     "offset_ms": 772
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 483,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2819,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126711.1278858
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1013,
+   "mcu_scan_id": 1016,
+   "complete": true,
+   "linux_time": 1796126712.436643,
+   "sweep_ms": 860,
+   "period_ms": 1313,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1051,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6131,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1052,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6134,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 725,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4225,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 711,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4144,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 611,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3561,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 690,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4022,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 830,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4838,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 746,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4350,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 768,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4481,
+     "offset_ms": 686
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 483,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2817,
+     "offset_ms": 772
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 483,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2818,
+     "offset_ms": 857
+    }
+   ],
+   "_pc_receive_time": 1796126712.4403791
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1014,
+   "mcu_scan_id": 1017,
+   "complete": true,
+   "linux_time": 1796126713.747475,
+   "sweep_ms": 859,
+   "period_ms": 1311,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1101,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6417,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6102,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1067,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6220,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1290,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 7524,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 708,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4131,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 73,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 424,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 75,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 440,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 65,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 377,
+     "offset_ms": 599
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 76,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 444,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 80,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 468,
+     "offset_ms": 770
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 479,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2793,
+     "offset_ms": 856
+    }
+   ],
+   "_pc_receive_time": 1796126713.7499874
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1015,
+   "mcu_scan_id": 1018,
+   "complete": true,
+   "linux_time": 1796126715.05816,
+   "sweep_ms": 858,
+   "period_ms": 1310,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 852,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4966,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 880,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5134,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1048,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6113,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 765,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4462,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 654,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3816,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1040,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6066,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 956,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5573,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1062,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6194,
+     "offset_ms": 599
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 1061,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6189,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 476,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2773,
+     "offset_ms": 770
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 480,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2798,
+     "offset_ms": 855
+    }
+   ],
+   "_pc_receive_time": 1796126715.062109
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1016,
+   "mcu_scan_id": 1019,
+   "complete": true,
+   "linux_time": 1796126716.371737,
+   "sweep_ms": 861,
+   "period_ms": 1309,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6116,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1040,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6067,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1058,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6167,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6116,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1041,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6072,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 914,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5328,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 831,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4848,
+     "offset_ms": 513
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1070,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6240,
+     "offset_ms": 599
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 490,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2856,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 478,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2790,
+     "offset_ms": 772
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 483,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2818,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126716.3754866
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1017,
+   "mcu_scan_id": 1020,
+   "complete": true,
+   "linux_time": 1796126717.682405,
+   "sweep_ms": 858,
+   "period_ms": 1313,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 778,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4536,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 732,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4269,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 625,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3647,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 770,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4488,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1034,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6031,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1047,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6105,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 771,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4494,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 538,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3139,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 482,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2808,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 530,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3093,
+     "offset_ms": 770
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 479,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2793,
+     "offset_ms": 855
+    }
+   ],
+   "_pc_receive_time": 1796126717.6861775
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1018,
+   "mcu_scan_id": 1021,
+   "complete": true,
+   "linux_time": 1796126718.993873,
+   "sweep_ms": 859,
+   "period_ms": 1309,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1025,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5977,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 788,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4597,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 76,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 444,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 45,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 262,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 89,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 518,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 92,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 536,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 79,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 459,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 73,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 424,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 47,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 272,
+     "offset_ms": 686
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 48,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 282,
+     "offset_ms": 772
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 68,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 396,
+     "offset_ms": 859
+    }
+   ],
+   "_pc_receive_time": 1796126718.9976866
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1019,
+   "mcu_scan_id": 1022,
+   "complete": true,
+   "linux_time": 1796126720.306654,
+   "sweep_ms": 861,
+   "period_ms": 1310,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 10,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 120,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 702,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 879,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5124,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 809,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4717,
+     "offset_ms": 170
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1083,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6313,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 675,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3936,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 649,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3786,
+     "offset_ms": 427
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 830,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4838,
+     "offset_ms": 513
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1080,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6299,
+     "offset_ms": 599
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": null,
+     "valid": false,
+     "failure_reason": "echo_timeout",
+     "status_code": 2,
+     "echo_us": 15000,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 487,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2837,
+     "offset_ms": 771
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 494,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2879,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126720.3105536
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1020,
+   "mcu_scan_id": 1023,
+   "complete": true,
+   "linux_time": 1796126721.61616,
+   "sweep_ms": 857,
+   "period_ms": 1312,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 701,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4086,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1053,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6142,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 592,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3451,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 80,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 465,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 862,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5029,
+     "offset_ms": 341
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 871,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5078,
+     "offset_ms": 427
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1054,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6145,
+     "offset_ms": 512
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1045,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6096,
+     "offset_ms": 597
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 1568,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 9140,
+     "offset_ms": 683
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 495,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2887,
+     "offset_ms": 769
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 487,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2842,
+     "offset_ms": 854
+    }
+   ],
+   "_pc_receive_time": 1796126721.619854
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1021,
+   "mcu_scan_id": 1024,
+   "complete": true,
+   "linux_time": 1796126722.930846,
+   "sweep_ms": 863,
+   "period_ms": 1308,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1071,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6244,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 758,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4421,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 810,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4724,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 84,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 489,
+     "offset_ms": 258
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 802,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4674,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6097,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 621,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3623,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 853,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4975,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 1512,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 8815,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 486,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2833,
+     "offset_ms": 773
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 486,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2833,
+     "offset_ms": 859
+    }
+   ],
+   "_pc_receive_time": 1796126722.9347892
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1022,
+   "mcu_scan_id": 1025,
+   "complete": true,
+   "linux_time": 1796126724.244392,
+   "sweep_ms": 861,
+   "period_ms": 1314,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 877,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5113,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 737,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4298,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 912,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5316,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 765,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4458,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 837,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4882,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 902,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5262,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1038,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6052,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 788,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4592,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 874,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5099,
+     "offset_ms": 686
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 497,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2899,
+     "offset_ms": 771
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 486,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2832,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126724.2482162
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1023,
+   "mcu_scan_id": 1026,
+   "complete": true,
+   "linux_time": 1796126725.552675,
+   "sweep_ms": 856,
+   "period_ms": 1312,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 650,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3792,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 816,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4758,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 828,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4829,
+     "offset_ms": 170
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 929,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5415,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 576,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3361,
+     "offset_ms": 341
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1041,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6069,
+     "offset_ms": 426
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1053,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6142,
+     "offset_ms": 511
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1054,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6145,
+     "offset_ms": 597
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 1057,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6166,
+     "offset_ms": 683
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 491,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2863,
+     "offset_ms": 768
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 478,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2789,
+     "offset_ms": 853
+    }
+   ],
+   "_pc_receive_time": 1796126725.5564656
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1024,
+   "mcu_scan_id": 1027,
+   "complete": true,
+   "linux_time": 1796126726.866355,
+   "sweep_ms": 861,
+   "period_ms": 1307,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 920,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5365,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 895,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5217,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 829,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4833,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 752,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4382,
+     "offset_ms": 258
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 880,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5132,
+     "offset_ms": 344
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 874,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5098,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1044,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6090,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1078,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6283,
+     "offset_ms": 601
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 929,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5419,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 487,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2842,
+     "offset_ms": 772
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 467,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2724,
+     "offset_ms": 858
+    }
+   ],
+   "_pc_receive_time": 1796126726.8702002
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1025,
+   "mcu_scan_id": 1028,
+   "complete": true,
+   "linux_time": 1796126728.178297,
+   "sweep_ms": 859,
+   "period_ms": 1313,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 842,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4911,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1458,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 8503,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 781,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4556,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6102,
+     "offset_ms": 258
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1092,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6367,
+     "offset_ms": 344
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1068,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6226,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1071,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6244,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1051,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6130,
+     "offset_ms": 601
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 1209,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 7049,
+     "offset_ms": 686
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 612,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3570,
+     "offset_ms": 771
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 489,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2852,
+     "offset_ms": 856
+    }
+   ],
+   "_pc_receive_time": 1796126728.1823225
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1026,
+   "mcu_scan_id": 1029,
+   "complete": true,
+   "linux_time": 1796126729.489419,
+   "sweep_ms": 859,
+   "period_ms": 1310,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1073,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6254,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1044,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6085,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1048,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6113,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 926,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5401,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1040,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6062,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1074,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6260,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1053,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6142,
+     "offset_ms": 513
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1078,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6286,
+     "offset_ms": 599
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 1634,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 9527,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 497,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2897,
+     "offset_ms": 771
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 485,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2827,
+     "offset_ms": 856
+    }
+   ],
+   "_pc_receive_time": 1796126729.493189
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1027,
+   "mcu_scan_id": 1030,
+   "complete": true,
+   "linux_time": 1796126730.800107,
+   "sweep_ms": 859,
+   "period_ms": 1310,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1284,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 7488,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6115,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 594,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3461,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6118,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1045,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6093,
+     "offset_ms": 341
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 908,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5296,
+     "offset_ms": 427
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 847,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4937,
+     "offset_ms": 512
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 848,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4942,
+     "offset_ms": 598
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 725,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4230,
+     "offset_ms": 683
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 484,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2824,
+     "offset_ms": 769
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 484,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2823,
+     "offset_ms": 856
+    }
+   ],
+   "_pc_receive_time": 1796126730.803881
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1028,
+   "mcu_scan_id": 1031,
+   "complete": true,
+   "linux_time": 1796126732.114758,
+   "sweep_ms": 862,
+   "period_ms": 1310,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6116,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 590,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3441,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 935,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5454,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 841,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4901,
+     "offset_ms": 258
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 732,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4269,
+     "offset_ms": 344
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 811,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4729,
+     "offset_ms": 430
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 877,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5111,
+     "offset_ms": 517
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 476,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2773,
+     "offset_ms": 603
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 476,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2773,
+     "offset_ms": 688
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 484,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2824,
+     "offset_ms": 774
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 468,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2730,
+     "offset_ms": 859
+    }
+   ],
+   "_pc_receive_time": 1796126732.1185606
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1029,
+   "mcu_scan_id": 1032,
+   "complete": true,
+   "linux_time": 1796126733.430269,
+   "sweep_ms": 863,
+   "period_ms": 1313,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1062,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6195,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 906,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5284,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 868,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5064,
+     "offset_ms": 173
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 873,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5089,
+     "offset_ms": 259
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 890,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5188,
+     "offset_ms": 344
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 885,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5163,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6101,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1042,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6073,
+     "offset_ms": 601
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 498,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2906,
+     "offset_ms": 687
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 478,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2785,
+     "offset_ms": 774
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 485,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2827,
+     "offset_ms": 860
+    }
+   ],
+   "_pc_receive_time": 1796126733.4340885
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1030,
+   "mcu_scan_id": 1033,
+   "complete": true,
+   "linux_time": 1796126734.739645,
+   "sweep_ms": 857,
+   "period_ms": 1314,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1041,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6070,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1045,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6096,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1046,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6097,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 873,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5088,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1038,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6053,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 954,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5565,
+     "offset_ms": 427
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 888,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5178,
+     "offset_ms": 512
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 830,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4837,
+     "offset_ms": 597
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 419,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2443,
+     "offset_ms": 683
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 484,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2824,
+     "offset_ms": 768
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 477,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2780,
+     "offset_ms": 854
+    }
+   ],
+   "_pc_receive_time": 1796126734.7438197
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1031,
+   "mcu_scan_id": 1034,
+   "complete": true,
+   "linux_time": 1796126736.050983,
+   "sweep_ms": 860,
+   "period_ms": 1308,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1057,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6166,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6117,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1044,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6090,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1041,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6068,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 864,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5039,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 716,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4176,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 864,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5040,
+     "offset_ms": 515
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 676,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3944,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 484,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2823,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 481,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2803,
+     "offset_ms": 770
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 493,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2875,
+     "offset_ms": 857
+    }
+   ],
+   "_pc_receive_time": 1796126736.054819
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1032,
+   "mcu_scan_id": 1035,
+   "complete": true,
+   "linux_time": 1796126737.362434,
+   "sweep_ms": 859,
+   "period_ms": 1311,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1048,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6112,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1056,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6157,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 628,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3664,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 803,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4684,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 803,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4685,
+     "offset_ms": 341
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1013,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5905,
+     "offset_ms": 427
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 795,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4636,
+     "offset_ms": 512
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1048,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6112,
+     "offset_ms": 599
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 498,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2906,
+     "offset_ms": 684
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 498,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2906,
+     "offset_ms": 769
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 490,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2859,
+     "offset_ms": 856
+    }
+   ],
+   "_pc_receive_time": 1796126737.3662896
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1033,
+   "mcu_scan_id": 1036,
+   "complete": true,
+   "linux_time": 1796126738.673922,
+   "sweep_ms": 857,
+   "period_ms": 1310,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 11,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1039,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6057,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1061,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6185,
+     "offset_ms": 85
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 579,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3378,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 933,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5443,
+     "offset_ms": 256
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1042,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6078,
+     "offset_ms": 341
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 694,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4048,
+     "offset_ms": 427
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 550,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 3207,
+     "offset_ms": 512
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 920,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 5366,
+     "offset_ms": 597
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 498,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2903,
+     "offset_ms": 682
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 490,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2857,
+     "offset_ms": 767
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 486,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2833,
+     "offset_ms": 853
+    }
+   ],
+   "_pc_receive_time": 1796126738.677763
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1034,
+   "mcu_scan_id": 1037,
+   "complete": true,
+   "linux_time": 1796126739.984508,
+   "sweep_ms": 860,
+   "period_ms": 1308,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 10,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1073,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6259,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 1057,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6162,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6118,
+     "offset_ms": 171
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6115,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 1049,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6115,
+     "offset_ms": 342
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1045,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6093,
+     "offset_ms": 428
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1037,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6047,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 793,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4625,
+     "offset_ms": 599
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 764,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4456,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": null,
+     "valid": false,
+     "failure_reason": "echo_timeout",
+     "status_code": 2,
+     "echo_us": 15000,
+     "offset_ms": 771
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": 487,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2842,
+     "offset_ms": 857
+    }
+   ],
+   "_pc_receive_time": 1796126739.9876103
+  },
+  {
+   "type": "scan",
+   "schema": "radar-ros2.scan",
+   "schema_version": 1,
+   "session_id": "20261201T114304Z-1",
+   "scan_id": 1035,
+   "mcu_scan_id": 1038,
+   "complete": true,
+   "linux_time": 1796126741.307721,
+   "sweep_ms": 872,
+   "period_ms": 1311,
+   "geometry": {
+    "start_deg": -75,
+    "step_deg": 15,
+    "count": 11,
+    "min_range_mm": 20,
+    "max_range_mm": 2000
+   },
+   "sample_count": 11,
+   "valid_count": 10,
+   "samples": [
+    {
+     "sample_index": 0,
+     "angle_deg": -75,
+     "distance_mm": 1063,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6199,
+     "offset_ms": 0
+    },
+    {
+     "sample_index": 1,
+     "angle_deg": -60,
+     "distance_mm": 733,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4275,
+     "offset_ms": 86
+    },
+    {
+     "sample_index": 2,
+     "angle_deg": -45,
+     "distance_mm": 1039,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6056,
+     "offset_ms": 172
+    },
+    {
+     "sample_index": 3,
+     "angle_deg": -30,
+     "distance_mm": 1031,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6013,
+     "offset_ms": 257
+    },
+    {
+     "sample_index": 4,
+     "angle_deg": -15,
+     "distance_mm": 708,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4131,
+     "offset_ms": 343
+    },
+    {
+     "sample_index": 5,
+     "angle_deg": 0,
+     "distance_mm": 1039,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6061,
+     "offset_ms": 429
+    },
+    {
+     "sample_index": 6,
+     "angle_deg": 15,
+     "distance_mm": 1052,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6133,
+     "offset_ms": 514
+    },
+    {
+     "sample_index": 7,
+     "angle_deg": 30,
+     "distance_mm": 1061,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 6186,
+     "offset_ms": 600
+    },
+    {
+     "sample_index": 8,
+     "angle_deg": 45,
+     "distance_mm": 791,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 4610,
+     "offset_ms": 685
+    },
+    {
+     "sample_index": 9,
+     "angle_deg": 60,
+     "distance_mm": 504,
+     "valid": true,
+     "failure_reason": "",
+     "status_code": 0,
+     "echo_us": 2941,
+     "offset_ms": 770
+    },
+    {
+     "sample_index": 10,
+     "angle_deg": 75,
+     "distance_mm": null,
+     "valid": false,
+     "failure_reason": "echo_timeout",
+     "status_code": 2,
+     "echo_us": 15000,
+     "offset_ms": 856
+    }
+   ],
+   "_pc_receive_time": 1796126741.3114736
+  }
+ ],
+ "heartbeats": [
+  {
+   "type": "heartbeat",
+   "schema_version": 1,
+   "linux_time": 1796126738.316761,
+   "clients": 1,
+   "session_id": "20261201T114304Z-1",
+   "mcu_alive": true,
+   "mcu_last_seen_s": 0.074,
+   "servo_ok": true,
+   "firmware_config_ok": true,
+   "scans_sent": 1032,
+   "last_scan_id": 1032,
+   "last_valid_count": 11,
+   "failure_counts": {
+    "missing": 7,
+    "no_echo": 9459,
+    "echo_timeout": 29,
+    "too_far": 1
+   },
+   "assembler": {
+    "samples": 11351,
+    "duplicate_samples": 0,
+    "bad_index_samples": 0,
+    "angle_mismatch_samples": 0,
+    "scans_complete": 1031,
+    "scans_incomplete": 1,
+    "late_samples": 0,
+    "mcu_restarts": 0
+   }
+  },
+  {
+   "type": "heartbeat",
+   "schema_version": 1,
+   "linux_time": 1796126739.318875,
+   "clients": 1,
+   "session_id": "20261201T114304Z-1",
+   "mcu_alive": true,
+   "mcu_last_seen_s": 0.021,
+   "servo_ok": true,
+   "firmware_config_ok": true,
+   "scans_sent": 1033,
+   "last_scan_id": 1033,
+   "last_valid_count": 11,
+   "failure_counts": {
+    "missing": 7,
+    "no_echo": 9459,
+    "echo_timeout": 29,
+    "too_far": 1
+   },
+   "assembler": {
+    "samples": 11359,
+    "duplicate_samples": 0,
+    "bad_index_samples": 0,
+    "angle_mismatch_samples": 0,
+    "scans_complete": 1032,
+    "scans_incomplete": 1,
+    "late_samples": 0,
+    "mcu_restarts": 0
+   }
+  },
+  {
+   "type": "heartbeat",
+   "schema_version": 1,
+   "linux_time": 1796126740.320996,
+   "clients": 1,
+   "session_id": "20261201T114304Z-1",
+   "mcu_alive": true,
+   "mcu_last_seen_s": 0.337,
+   "servo_ok": true,
+   "firmware_config_ok": true,
+   "scans_sent": 1034,
+   "last_scan_id": 1034,
+   "last_valid_count": 10,
+   "failure_counts": {
+    "missing": 7,
+    "no_echo": 9459,
+    "echo_timeout": 30,
+    "too_far": 1
+   },
+   "assembler": {
+    "samples": 11367,
+    "duplicate_samples": 0,
+    "bad_index_samples": 0,
+    "angle_mismatch_samples": 0,
+    "scans_complete": 1033,
+    "scans_incomplete": 1,
+    "late_samples": 0,
+    "mcu_restarts": 0
+   }
+  }
+ ],
+ "report": "geometry: {'start_deg': -75, 'step_deg': 15, 'count': 11, 'min_range_mm': 20, 'max_range_mm': 2000}\nscan_id mcu_id complete valid sweep_ms period_ms |  -75  -60  -45  -30  -15   +0  +15  +30  +45  +60  +75\n    991    994 True     11/11      863      1309 | 1046 1050  820  795  775  763  759  755  764  508  503\n    992    995 True     11/11      862      1314 | 1055 1059 1050 1050  783  754  751  760  767  765  504\n    993    996 True     11/11      862      1313 | 1067 1046 1055  807  759  754  766  747  760  518  507\n    994    997 True     11/11      860      1313 | 1045 1041 1037  771  981  767  765  751  755  498  498\n    995    998 True     11/11      861      1311 | 1045 1049  693  799  766  765  750  762  693  495  507\n    996    999 True     11/11      860      1312 | 1045 1046 1046 1050  819 1038  759  741  663  506  506\n    997   1000 True     11/11      863      1311 | 1045 1040 1053  762  782  762  757  782  568  507  498\n    998   1001 True     11/11      860      1314 | 1056 1073 1040  821  764  744  765  761  509  505  493\n    999   1002 True     11/11      859      1311 | 1039 1052 1031 1040  748  761  757  761  572  510  511\n   1000   1003 True     11/11      864      1310 | 1053 1040 1048  809  777  760  748  761  752  513  510\n   1001   1004 True     11/11      861      1315 | 1048 1056 1073  830  765  743 1042  778 1077  647  455\n   1002   1005 True     11/11      861      1312 |  906 1048 1048  775  779  439  764  631  504  499  504\n   1003   1006 True     11/11      862      1312 | 1071 1054 1057 1037  832  784  530   92  501  563  497\n   1004   1007 True     10/11      864      1313 | 1062 1050 1041  905  884  761  762  762  868 echo  513\n   1005   1008 True     11/11      860      1315 | 1041 1046 1038 1033  879  817  700  716 1076 1218  440\n   1006   1009 True     11/11      861      1311 | 1050 1087  749 1038 1046 1033  979 1042  423  407  437\n   1007   1010 True     10/11      856      1312 |  253  234  868  322  224  306 1036 echo  284  322  336\n   1008   1011 True     10/11      862      1307 | 1055 1051 1059 1050 1071 1041  378 1008 echo  383  682\n   1009   1012 True     11/11      860      1313 | 1042 1042 1067 1043 1039 1043  792  837  763  523  479\n   1010   1013 True     11/11      861      1311 | 1349  761  883  852  829  774  779  795  832  481  486\n   1011   1014 True     11/11      862      1313 | 1049 1039  904 1035 1048  901  827 1053  494  485  481\n   1012   1015 True     11/11      862      1313 | 1044 1073  848  819  827  888  778 1040  488  488  483\n   1013   1016 True     11/11      860      1313 | 1051 1052  725  711  611  690  830  746  768  483  483\n   1014   1017 True     11/11      859      1311 | 1101 1046 1067 1290  708   73   75   65   76   80  479\n   1015   1018 True     11/11      858      1310 |  852  880 1048  765  654 1040  956 1062 1061  476  480\n   1016   1019 True     11/11      861      1309 | 1049 1040 1058 1049 1041  914  831 1070  490  478  483\n   1017   1020 True     11/11      858      1313 |  778  732  625  770 1034 1047  771  538  482  530  479\n   1018   1021 True     11/11      859      1309 | 1025  788   76   45   89   92   79   73   47   48   68\n   1019   1022 True     10/11      861      1310 |  120  879  809 1083  675  649  830 1080 echo  487  494\n   1020   1023 True     11/11      857      1312 |  701 1053  592   80  862  871 1054 1045 1568  495  487\n   1021   1024 True     11/11      863      1308 | 1071  758  810   84  802 1046  621  853 1512  486  486\n   1022   1025 True     11/11      861      1314 |  877  737  912  765  837  902 1038  788  874  497  486\n   1023   1026 True     11/11      856      1312 |  650  816  828  929  576 1041 1053 1054 1057  491  478\n   1024   1027 True     11/11      861      1307 |  920  895  829  752  880  874 1044 1078  929  487  467\n   1025   1028 True     11/11      859      1313 |  842 1458  781 1046 1092 1068 1071 1051 1209  612  489\n   1026   1029 True     11/11      859      1310 | 1073 1044 1048  926 1040 1074 1053 1078 1634  497  485\n   1027   1030 True     11/11      859      1310 | 1284 1049  594 1049 1045  908  847  848  725  484  484\n   1028   1031 True     11/11      862      1310 | 1049  590  935  841  732  811  877  476  476  484  468\n   1029   1032 True     11/11      863      1313 | 1062  906  868  873  890  885 1046 1042  498  478  485\n   1030   1033 True     11/11      857      1314 | 1041 1045 1046  873 1038  954  888  830  419  484  477\n   1031   1034 True     11/11      860      1308 | 1057 1049 1044 1041  864  716  864  676  484  481  493\n   1032   1035 True     11/11      859      1311 | 1048 1056  628  803  803 1013  795 1048  498  498  490\n   1033   1036 True     11/11      857      1310 | 1039 1061  579  933 1042  694  550  920  498  490  486\n   1034   1037 True     10/11      860      1308 | 1073 1057 1049 1049 1049 1045 1037  793  764 echo  487\n   1035   1038 True     10/11      872      1311 | 1063  733 1039 1031  708 1039 1052 1061  791  504 echo\nscans=45 consecutive_ids=True all_11_slots=True complete=45\nvalid=489/495 (98.8%) invalid=6 reasons={'echo_timeout': 6}\nsweep_ms min/mean/max = 856/861/872\nperiod_ms min/mean/max = 1307/1311/1315\nper-angle: -75deg: n=45 median=1048mm range=120-1349mm; -60deg: n=45 median=1046mm range=234-1458mm; -45deg: n=45 median=1031mm range=76-1073mm; -30deg: n=45 median=873mm range=45-1290mm; -15deg: n=45 median=827mm range=89-1092mm; +0deg: n=45 median=817mm range=73-1074mm; +15deg: n=45 median=792mm range=75-1071mm; +30deg: n=44 median=790mm range=65-1080mm; +45deg: n=43 median=725mm range=47-1634mm; +60deg: n=43 median=495mm range=48-1218mm; +75deg: n=44 median=486mm range=68-682mm"
+}

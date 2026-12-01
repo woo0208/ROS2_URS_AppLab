@@ -1,0 +1,14 @@
+profiles:
+  default:
+    fqbn: arduino:zephyr:unoq
+    platforms:
+      - platform: arduino:zephyr (1.0.0)
+    libraries:
+      - Arduino_HardwareServo (0.0.1)
+      - Arduino_RouterBridge (0.4.4)
+      - dependency: Arduino_RPClite (0.3.1)
+      - dependency: MsgPack (0.4.2)
+      - dependency: ArxContainer (0.7.0)
+      - dependency: ArxTypeTraits (0.3.2)
+      - dependency: DebugLog (0.8.4)
+default_profile: default
