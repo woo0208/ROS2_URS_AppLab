@@ -271,20 +271,19 @@ PC 분석 프로그램에는 다음 기능이 구현돼 있다.
 
 | 구역 | 파일 | 담당 역할 |
 |---|---|---|
-| MCU | `sketch/radar_config.h` | 연결 핀, 각도 범위, 거리 범위, 시간 설정 |
-| MCU | `sketch/sketch.ino` | 서보 동작, 초음파 측정, Bridge로 개별 결과 전송 |
-| MCU | `sketch/radar_protocol.h` | 내부 통신 상태 코드와 메시지 정의 |
-| UNO Q Linux | `python/main.py` | Bridge 데이터 수신, 펌웨어 설정 확인 |
-| UNO Q Linux | `python/scan_assembler.py` | 11개 측정 결과를 스캔 하나로 조립 |
-| UNO Q Linux | `python/stream_server.py` | WebSocket 서버, 데이터 발송, 상태 조회 |
-| 외부 PC Python | `pc/ros2_ws/src/radar_ros2_pc/radar_ros2_pc/ws_receiver.py` | WebSocket 수신, ROS 2 발행, 자동 재연결 |
-| 외부 PC Python | `pc/ros2_ws/src/radar_ros2_pc/radar_ros2_pc/scan_schema.py` | 데이터 검증, ROS 2 거리값으로 변환 |
-| 외부 PC C++ | `pc/ros2_ws/src/radar_ros2_pc/src/obstacle_analysis.cpp` | 위험도, 거리 감소, 최근 기록 분석 |
-| 외부 PC C++ | `pc/ros2_ws/src/radar_ros2_pc/src/obstacle_monitor_node.cpp` | ROS 2 토픽 연결, 분석 결과 발행, 데이터 만료 처리 |
-| 외부 PC C++ | `pc/ros2_ws/src/radar_ros2_pc/src/marker_builder.cpp` | RViz2용 표시 자료 구성 |
-| 외부 PC C++ | `pc/ros2_ws/src/radar_ros2_pc/src/csv_writer.cpp` | CSV 데이터를 별도 스레드에서 저장 |
-| 실행 | `scripts/run_pc.sh` | 수신·분석·CSV·RViz2 실행 명령 통합 |
-
+| MCU | [radar_config.h](../sketch/radar_config.h) | 연결 핀, 각도 범위, 거리 범위, 시간 설정 |
+| MCU | [sketch.ino](../sketch/sketch.ino) | 서보 동작, 초음파 측정, Bridge로 개별 결과 전송 |
+| MCU | [radar_protocol.h](../sketch/radar_protocol.h) | 내부 통신 상태 코드와 메시지 정의 |
+| UNO Q Linux | [main.py](../python/main.py) | Bridge 데이터 수신, 펌웨어 설정 확인 |
+| UNO Q Linux | [scan_assembler.py](../python/scan_assembler.py) | 11개 측정 결과를 스캔 하나로 조립 |
+| UNO Q Linux | [stream_server.py](../python/stream_server.py) | WebSocket 서버, 데이터 발송, 상태 조회 |
+| 외부 PC Python | [ws_receiver.py](../pc/ros2_ws/src/radar_ros2_pc/radar_ros2_pc/ws_receiver.py) | WebSocket 수신, ROS 2 발행, 자동 재연결 |
+| 외부 PC Python | [scan_schema.py](../pc/ros2_ws/src/radar_ros2_pc/radar_ros2_pc/scan_schema.py) | 데이터 검증, ROS 2 거리값으로 변환 |
+| 외부 PC C++ | [obstacle_analysis.cpp](../pc/ros2_ws/src/radar_ros2_pc/src/obstacle_analysis.cpp) | 위험도, 거리 감소, 최근 기록 분석 |
+| 외부 PC C++ | [obstacle_monitor_node.cpp](../pc/ros2_ws/src/radar_ros2_pc/src/obstacle_monitor_node.cpp) | ROS 2 토픽 연결, 분석 결과 발행, 데이터 만료 처리 |
+| 외부 PC C++ | [marker_builder.cpp](../pc/ros2_ws/src/radar_ros2_pc/src/marker_builder.cpp) | RViz2용 표시 자료 구성 |
+| 외부 PC C++ | [csv_writer.cpp](../pc/ros2_ws/src/radar_ros2_pc/src/csv_writer.cpp) | CSV 데이터를 별도 스레드에서 저장 |
+| 실행 | [run_pc.sh](../scripts/run_pc.sh) | 수신·분석·CSV·RViz2 실행 명령 통합 |
 ---
 
 ## 7. 실제 구현·시험 결과
