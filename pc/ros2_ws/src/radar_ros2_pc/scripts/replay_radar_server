@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+from radar_ros2_pc.replay_radar_server import main
+
+main()

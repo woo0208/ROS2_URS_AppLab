@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="15" failures="0" disabled="0" errors="0" time="0.003" timestamp="2026-12-01T23:15:14.792" name="AllTests">
+  <testsuite name="SchemaGolden" tests="1" failures="0" disabled="0" skipped="0" errors="0" time="0.002" timestamp="2026-12-01T23:15:14.792">
+    <testcase name="MatchesOriginalPythonValidator" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="70" status="run" result="completed" time="0.002" timestamp="2026-12-01T23:15:14.792" classname="radar_ros2_pc.SchemaGolden" />
+  </testsuite>
+  <testsuite name="Schema" tests="14" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-12-01T23:15:14.795">
+    <testcase name="GeometryIndexOrderAndMetres" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="134" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="InvalidDistanceEncoding" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="152" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="DuplicateAndStaleScanIdsPerSession" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="179" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="SessionMemoryIsBounded" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="197" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="OutOfOrderSamplesReordered" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="210" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="IncompleteScans" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="221" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="MalformedJson" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="245" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="SchemaVersion" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="258" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="GeometryMustMatchExpectedFan" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="273" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="SampleFieldTypesAreChecked" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="289" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="RecordedPoweredCaptureAllAccepted" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="301" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.795" classname="radar_ros2_pc.Schema" />
+    <testcase name="HelloValidation" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="316" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.796" classname="radar_ros2_pc.Schema" />
+    <testcase name="MessageTypes" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="335" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.796" classname="radar_ros2_pc.Schema" />
+    <testcase name="PythonCompatibleFormatting" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.cpp" line="344" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.796" classname="radar_ros2_pc.Schema" />
+  </testsuite>
+</testsuites>

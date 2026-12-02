@@ -6,6 +6,11 @@ Date: 2026-12-01. Board: Arduino UNO Q (`arduino,imola`), Debian, arduino-app-cl
 Status vocabulary: **IMPLEMENTED**, **BUILD VERIFIED**, **MOCK VERIFIED**, **HARDWARE VERIFIED**,
 **NETWORK VERIFIED**, **GUI VERIFIED**, **NOT TESTED**, **FAILED**. Only things that were actually executed are marked verified.
 
+> Sections 1–7 are the results of the **original** implementation (Python receiver), kept unchanged as the record of
+> the live hardware session. **Section 8** covers the C++ migration and RViz2 redesign of the same day; it was verified
+> with builds, mock data, recorded hardware data and RViz2 under WSLg only. **LIVE HARDWARE NOT RETESTED** after the
+> migration (sensor and servo powered off, board not contacted).
+
 > **Where the PC tests ran.** No Windows/WSL2 PC was reachable from this session. The external-PC package was built
 > and tested **on the UNO Q** inside a verification-only container `radar-ros2-verify:jazzy`
 > (`ros:jazzy-ros-base` arm64, Ubuntu 24.04.5, plus the Ubuntu `python3-websockets` package), using the same
@@ -165,3 +170,186 @@ cannot be used to measure false positives in a static scene.
 | Live scan display, distance updates, risk colors, history fading, approach with moving target in RViz2 | **NOT TESTED** (RViz2 is not installed in the verification container and no display was available). Marker content (colors, fading alpha, DELETEALL, namespaces) is unit-tested; the on-screen result and the `radar.rviz` view orientation are not. |
 | CSV files contain the corresponding records (real data) | **VERIFIED on-board**: `docs/evidence/live_csv/`: 26 scans, 286 raw rows (= 26 × 11), 266 valid, 20 invalid all `echo_timeout` with empty distance; scan ids identical in raw and summary files; risk WARNING 20 / DANGER 6 |
 | Approach detection with an actual moving target | **NOT VERIFIED**: the monitor reported `APPROACHING` on real data (e.g. +45°: 1.46 m → 1.09 m over 2 scans) while the scene was changing, but no controlled moving-target experiment with known motion was performed. Some events may be caused by multipath jumps (§16 of the project report). |
+
+## 8. Stage G: C++ migration and RViz2 redesign (2026-12-01)
+
+Environment: the user's PC, Windows 11 → WSL2 **Ubuntu 24.04.5 LTS x86_64**, ROS 2 Jazzy (`ros-jazzy-desktop`),
+GCC 13.3, CMake 3.28, Boost 1.83, Python 3.12.3, `python3-websockets` 10.4, WSLg display. Branch
+`feature/cpp-receiver-rviz-redesign` from `bd16a02`. **HC-SR04 and SG90 powered off for the whole stage; no command
+was sent to the UNO Q** (the "live mode" checks used `--host 127.0.0.1` with an unused port).
+
+Stage vocabulary: **IMPLEMENTED**, **BUILD VERIFIED**, **MOCK VERIFIED**, **RECORDED-DATA VERIFIED**,
+**GUI VERIFIED**, **LIVE HARDWARE NOT RETESTED**, **FAILED**.
+
+### 8.1 Baseline before any change
+
+`bash scripts/test_pc.sh` on the original code: 6/6 suites passed, 51 CTest results
+(`docs/evidence/migration/baseline_python_receiver_test_pc.log`). The original Python validator was then recorded as a
+golden master (`test/fixtures/schema_golden_python_v1.json`, 65 cases / 150 messages, generator
+`docs/evidence/migration/gen_schema_golden_from_python.py`).
+
+### 8.2 Build: **BUILD VERIFIED**
+
+| Command | Result |
+| --- | --- |
+| `bash scripts/setup_pc.sh --check` | all required packages installed (incl. `libboost-dev`, `libboost-json-dev`) |
+| `bash scripts/build_pc.sh --clean` | OK, **0 warnings** with `-Wall -Wextra -Wpedantic` |
+| `file install/radar_ros2_pc/lib/radar_ros2_pc/*` | `radar_ws_receiver`, `obstacle_monitor`: ELF 64-bit x86-64 (C++); `mock_radar_server`, `replay_radar_server`: Python scripts (offline tools); no `ws_receiver.py` left in `install/` |
+
+### 8.3 Automated tests: `bash scripts/test_pc.sh` → **12/12 suites, 110/110 test cases, 0 failures**
+
+colcon's summary line reports "122 tests, 0 errors, 0 failures" (it also counts the CTest wrappers). Per-suite counts
+(`docs/evidence/migration/cpp_test_pc_summary.txt`, XML in `docs/evidence/pc_test_results_cpp/`):
+
+| Suite | Kind | Cases | Subject |
+| --- | --- | --- | --- |
+| `test_scan_schema` | C++ gtest | 15 | golden master vs. the original Python validator (150 messages, incl. 55 real scans), geometry, mm → m, REP 117, duplicates, ordering, incomplete, malformed JSON, schema version, hello, formatting |
+| `test_ws_client` | C++ gtest | 16 | Boost.Beast client against an in-process server: connect, order, data/connect timeouts, bounded back-off, reconnect, ping/pong, size limit, bounded stop in every phase, thread/fd leaks |
+| `test_receiver_node` | C++ gtest | 11 | `RadarWsReceiver` over real DDS: `/scan` contract, scan_info join, endpoint QoS, connection status incl. late joiner, reconnection, rejections + diagnostics, timeouts, stop, parameters, static TF, conversion |
+| `test_marker_builder` | C++ gtest | 14 | visualization rules (below) |
+| `test_obstacle_analysis` | C++ gtest | 13 | unchanged analysis tests |
+| `test_csv_writer` | C++ gtest | 5 | unchanged CSV tests |
+| `test_mock_scenarios` | pytest | 19 | mock/board field parity, replay tool (unchanged samples, labels, bounded timing, fixture = evidence copy) |
+| `test_rviz_config` | pytest | 3 | `radar.rviz`: frame, forward-up angle, fan fits the window, default displays, no double rendering |
+| `test_pipeline` | launch | 5 | mock → **C++** receiver → `/scan` → monitor → markers/alerts/CSV; ELF check; endpoint QoS; current points = `/scan` ranges |
+| `test_reconnect` | launch | 3 | server outage → DISCONNECTED, DELETEALL, `data_expired` CSV row → reconnection → scans again |
+| `test_replay` | launch | 3 | 10 recorded powered scans → C++ pipeline → `/scan`, markers and CSV hold the recorded values; labeled replay |
+| `test_launch_file` | launch | 3 | the one-command `radar_pc.launch.py mode:=mock`: nodes, `/scan`, markers, identity static TF, clean exit |
+
+Required receiver tests:
+
+| # | Case | Evidence (test names) | Status |
+| --- | --- | --- | --- |
+| 1 | Valid WebSocket connection | `WsClient.ConnectsAndDeliversMessagesInOrder`, `ReceiverNode.PublishesValidScanWithContract` | MOCK VERIFIED |
+| 2 | Hello validation | `Schema.HelloValidation`, `ReceiverNode.IncompatibleHelloIsReported` | MOCK VERIFIED |
+| 3 | Valid scan publication | `ReceiverNode.PublishesValidScanWithContract`, `test_pipeline` | MOCK VERIFIED |
+| 4 | Exactly 11 slots | `Schema.GeometryIndexOrderAndMetres`, `test_pipeline`, `test_replay` | MOCK + RECORDED-DATA VERIFIED |
+| 5 | Angle ordering (0 = −75°, 5 = 0°, 10 = +75°) | `Schema.GeometryIndexOrderAndMetres`, `ReceiverNode.PublishesValidScanWithContract`, `Schema.GeometryMustMatchExpectedFan` | MOCK VERIFIED |
+| 6 | mm → m | `SchemaGolden.*`, `Schema.GeometryIndexOrderAndMetres`, `test_replay` (float32-exact on real scans) | MOCK + RECORDED-DATA VERIFIED |
+| 7 | Invalid-distance encoding | `Schema.InvalidDistanceEncoding`, golden cases `invalid_reasons_encoding`, `valid_true_*` | MOCK VERIFIED |
+| 8 | Duplicate scan rejection | `Schema.DuplicateAndStaleScanIdsPerSession`, `ReceiverNode.RejectionsAndDiagnostics`, `test_pipeline` | MOCK VERIFIED |
+| 9 | Out-of-order samples | `Schema.OutOfOrderSamplesReordered`, golden `fault_out_of_order`, `test_pipeline` | MOCK VERIFIED |
+| 10 | Incomplete scans | `Schema.IncompleteScans` (short scan rejected `sample_count`; board-flagged `complete:false` accepted, slots NaN, as before), `test_pipeline` CSV `missing` | MOCK VERIFIED |
+| 11 | Malformed JSON | `Schema.MalformedJson`, `ReceiverNode.RejectionsAndDiagnostics` (`bad_json`) | MOCK VERIFIED |
+| 12 | Invalid schema version | `Schema.SchemaVersion`, `ReceiverNode.RejectionsAndDiagnostics` | MOCK VERIFIED |
+| 13 | Reconnection | `WsClient.ReconnectsAfterServerDrop`, `WsClient.RefusedConnectionRetriesWithBoundedBackoff` (0.1 → 0.2 → 0.4 s cap), `ReceiverNode.ConnectionStatusAndReconnection`, `test_reconnect` | MOCK VERIFIED |
+| 14 | Connection timeout | `WsClient.ConnectTimeoutOnUnresponsiveServer`, `ReceiverNode.ConnectTimeoutKeepsRetrying` | MOCK VERIFIED |
+| 15 | Data timeout | `WsClient.DataTimeoutClosesAndReconnects`, `WsClient.RegularMessagesPreventDataTimeout`, `ReceiverNode.DataTimeoutReconnects` | MOCK VERIFIED |
+| 16 | Clean shutdown | `WsClient.StopIsBounded*` (connected, peer never answers close, connecting, back-off), `ReceiverNode.StopIsCleanAndBounded`, launch exit codes, Ctrl-C measurement §8.7 | MOCK VERIFIED |
+| 17 | Thread safety, resource cleanup | `WsClient.NoThreadOrDescriptorLeaksAcrossCycles`, `WsClient.ThrowingConsumerDoesNotStopTheNetworkThread`, TSan 0 races, ASan clean (§8.7) | MOCK VERIFIED |
+| 18 | QoS | `ReceiverNode.EndpointQos`, `test_pipeline.test_endpoint_qos`, §8.4 | MOCK VERIFIED |
+| 19 | Connection status | `ReceiverNode.ConnectionStatusAndReconnection` (incl. late transient-local joiner), `test_reconnect` | MOCK VERIFIED |
+| 20 | Receiver diagnostics | `ReceiverNode.RejectionsAndDiagnostics`, `ReceiverNode.DataTimeoutReconnects`, `ReceiverNode.ConnectTimeoutKeepsRetrying` | MOCK VERIFIED |
+
+Also: ping/pong (`WsClient.AnswersServerPings`, `WsClient.SendsKeepAlivePingsWhenIdle`), bounded message size
+(`WsClient.OversizedMessageDropsConnectionAndIsNotDelivered`), parameter validation (`ReceiverParams.*`).
+
+Visualization tests:
+
+| Requirement | Evidence |
+| --- | --- |
+| Points at measured positions, nothing artificial | `Markers.CurrentPointsAreExactlyTheValidMeasurements`, `Markers.NoArtificialMeasurements`; `test_pipeline` and `test_replay` compare every current point with the `/scan` of the same stamp |
+| Invalid samples excluded | `Markers.CurrentPointsAreExactlyTheValidMeasurements` (±inf, NaN, out of range), `Markers.DiagnosticRaysOffByDefaultAndFaintWhenEnabled` |
+| Nearest obstacle | `Markers.NearestIsASmallRiskColoredRing` (position, 0.08 m, risk color) |
+| Exactly 10 cycles, fading, deletion | `Markers.HistoryKeepsTenCyclesAndFades`, `Markers.UnusedAndResetHistorySlotsAreDeleted`, `Analysis.HistoryKeepsTenScans` |
+| Risk colors, neutral history | `Markers.RiskColors`, `Markers.HistoryIsNeutralNotRiskColored` |
+| Approach arrow | `Markers.ApproachArrowLifecycle` (direction, outside the data area, removed when not approaching) |
+| Timeout, no stale labels | `Markers.ExpiredMarkersClearEverything`, `Markers.StatusTextLayout` (every id ADD or DELETE), `test_reconnect` |
+| Camera / config / no duplicate rendering | `test_rviz_config` (3), `test_pipeline` (no `rays` namespace), GUI §8.5 |
+
+Failures found while testing, and what was done (all fixed before the final run):
+
+| Found by | Problem | Kind | Fix |
+| --- | --- | --- | --- |
+| `Markers.StatusLines` | status showed `@ -0 deg` (index 5 computes to −1e-8 rad) | defect (cosmetic) | rounding normalizes −0 |
+| `Markers.SourceLabel…` | dangling pointer into a temporary `MarkerArray` | test bug | test fixed |
+| `ReceiverNode.ConnectionStatus…` | expected the first state CONNECTING; a depth-1 transient-local late joiner correctly gets only the latest state | test bug | expectation fixed |
+| `test_replay` | first replay frame could be drawn before its `scan_info` → no label | defect | monitor publishes the label as soon as it is known |
+| GUI smoke test | text markers: every space ~0.5 m wide → words scattered (the old "long text" problem) | RViz2 limitation | word-by-word layout |
+| GUI smoke test | `Global Status: Warn` (no TF for `radar_link`) | config gap | identity static TF from the receiver |
+| GUI smoke test | old config `Angle: 1.5708` shows +X **down** | old defect | `Angle: -1.5708` |
+| Ctrl-C measurement | mock/replay servers took ≥ 10 s or exited −2 on the double SIGINT of a terminal Ctrl-C | defect (offline tools) | `close_timeout=1`, single signal handling (`offline_server.py`) |
+| `test_launch_file` | expected the mock server in the ROS node list (it is not a ROS node) | test bug | expectation fixed |
+| `test_receiver_node` (timeout) | harness called `executor->cancel()` before `spin()` started → spin forever | test bug | flag-driven `spin_once` loop |
+
+### 8.4 QoS investigation (incompatible RELIABILITY warning)
+
+Graph with `run_pc.sh --mock`, `ros2 topic info -v --no-daemon` (`docs/evidence/migration/qos_investigation.txt`):
+`/scan` publisher `radar_ws_receiver` BEST_EFFORT/VOLATILE, subscriber `obstacle_monitor` BEST_EFFORT;
+`/radar/scan_info` RELIABLE ↔ RELIABLE; `/radar/connection_status` RELIABLE + TRANSIENT_LOCAL on both sides;
+`/radar/markers` RELIABLE ↔ RViz2 RELIABLE. Experiments:
+
+| Subscriber added | Data | Warning |
+| --- | --- | --- |
+| `ros2 topic echo --once /scan` (default) | received | none |
+| `ros2 topic hz /scan` | received | none |
+| RViz2 with the shipped `radar.rviz` (LaserScan display Best Effort, enabled for the test) | received | none |
+| `ros2 topic echo --qos-reliability reliable /scan` | **none** | subscriber: `New publisher discovered on topic '/scan', offering incompatible QoS ... Last incompatible policy: RELIABILITY`; publisher (`radar_ws_receiver`): `New subscription discovered on topic '/scan', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY` |
+| RViz2 LaserScan display set to Reliable (the RViz2 default for a display added with "Add → By topic") | **none** | same warning in RViz2 and in the receiver |
+
+Conclusion: the warning is produced by a **Reliable subscriber to the Best Effort `/scan`**, and is printed on both
+sides, so it can appear in the receiver's console even though the publisher is correct. The publisher stays
+SensorDataQoS (changing it to Reliable would not help Best Effort consumers and is wrong for sensor data). The
+shipped config is compatible and produced no QoS warning in any GUI run. Which subscriber caused the warning in the
+earlier live session cannot be determined after the fact (its log is not in the repository); the reproduction above
+shows the two plausible sources.
+
+### 8.5 GUI verification (RViz2 under WSLg): **GUI VERIFIED** (screenshots, not interactive)
+
+`bash scripts/run_pc.sh --mock` and `--replay docs/evidence/powered_capture_2_long.json`, RViz2 window captured
+with ImageMagick `import` (`docs/evidence/rviz/`). Checked on the screenshots: forward up, sensor lower centre, the
+whole fan and the approach arrow visible; small cyan current points; faint, smaller history; risk-colored ring;
+compact readable status lines; `MOCK DATA` / `RECORDED REPLAY (not the live sensor)` label; `Global Status: Ok`;
+30 fps. The previous config rendered with +X pointing down (`rviz_OLD_config_forward_points_down.png`). Mouse
+interaction (rotate/zoom, enabling displays by click) was not exercised; no GUI automation tool was available.
+
+### 8.6 Recorded-data replay: **RECORDED-DATA VERIFIED**
+
+`replay_radar_server` (Python offline tool) sends the recorded board messages unchanged except `session_id`
+(`replay-<recorded session>-<pass>`) and drops capture-tool keys starting with `_`; the evidence files are only read.
+`test_replay`: all 10 scans of `powered_capture_1.json` (110/110 valid) reached `/radar/scan_info` with identical
+`distance_mm`, `echo_us`, `failure_reasons`, `mcu_scan_id`; every received `/scan` equals `distance_mm / 1000` as
+float32; current points equal those ranges; the CSV rows hold the recorded values with `session_id replay-…`.
+`run_pc.sh --replay powered_capture_2_long.json` (45 scans) ran with RViz2 (§8.5); the CSV shows e.g. scan 991,
+−75°: 1046 mm, echo 6101 µs, as recorded. The golden master additionally covers all 55 recorded scans.
+
+### 8.7 Sanitizers, repeated runs, Ctrl-C (`docs/evidence/migration/sanitizers_and_repeats.txt`, `shutdown_ctrl_c.txt`)
+
+| Check | Result |
+| --- | --- |
+| ASan + UBSan build (separate build dir outside the repo), all C++ suites; leak check on for the non-ROS suites | all passed, **no reports** |
+| TSan build, `test_ws_client` | with default ASLR TSan aborts with `unexpected memory mapping` (GCC 13 TSan runtime vs. kernel ASLR, no test runs); with `setarch -R`: 3 runs × 16/16 passed, **0 data races** |
+| Repeats | `test_ws_client` ×5 and ×3, `test_receiver_node` ×3: all passed |
+| Ctrl-C via `run_pc.sh` (SIGINT to the process group, as a terminal sends it) | `--mock`, `--replay`, live mode to an unused localhost port: exit 0 after 0.15–0.16 s, every process "finished cleanly", nothing left running |
+
+### 8.8 Not verified in this stage: **LIVE HARDWARE NOT RETESTED**
+
+Not done because the sensor and servo were powered off and the board was intentionally left untouched:
+
+- the C++ receiver against the real UNO Q App over Wi-Fi (`run_pc.sh --host 192.168.0.194`);
+- real measurements in the redesigned RViz2 view, a physical moving target, the servo sweep;
+- the QoS warning of the earlier live session in its original setting.
+
+Procedure to close these (after powering the HC-SR04 and SG90 and pressing **Run** in App Lab):
+
+```bash
+curl http://192.168.0.194:8765/health                 # board stream reachable from WSL
+cd ~/radar-ros2 && bash scripts/build_pc.sh --clean && bash scripts/test_pc.sh
+bash scripts/run_pc.sh --host 192.168.0.194           # RViz2 opens; Ctrl-C to stop
+# second WSL terminal (same environment as run_pc.sh):
+export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0} ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+source /opt/ros/jazzy/setup.bash && source ~/radar-ros2/pc/ros2_ws/install/setup.bash
+ros2 topic hz /scan                                   # ~0.76 Hz (period ~1.31 s)
+ros2 topic echo --once /scan                          # 11 ranges, frame radar_link
+ros2 topic echo --once /diagnostics                   # radar/ws_receiver: CONNECTED, implementation C++17 rclcpp
+ros2 topic info -v /scan                              # publisher BEST_EFFORT, subscribers BEST_EFFORT
+```
+
+Success criteria: the receiver logs `Connected to ws://192.168.0.194:8765/radar` and `Server hello: radar-ros2 (Arduino
+UNO Q)`; `/scan` at ~0.76 Hz with 11 slots (−75…+75°), `valid_count` similar to before (e.g. 10–11/11 in a static
+room); RViz2 shows no `MOCK`/`REPLAY` label, `Global Status: Ok`, points where the real objects are (a hand
+~0.4 m straight ahead → a point just above the sensor on the centre line, red ring, `DANGER`); a hand moved slowly towards the sensor in
+one direction → `APPROACHING` and the rim arrow in that direction; stopping the App in App Lab (or losing Wi-Fi)
+→ `DISCONNECTED` / `NO DATA` within ~3.5 s, and after **Run** again automatic reconnection without restarting the PC
+side (covering the sensor does not stop data: it gives near or invalid readings, never 0 m); a new `pc/data/radar_raw_*.csv` with the real `session_id`; no
+`incompatible QoS` warning in the console; Ctrl-C ends everything cleanly.

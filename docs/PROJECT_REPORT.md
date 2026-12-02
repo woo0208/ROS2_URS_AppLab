@@ -4,6 +4,12 @@ UNO Q ultrasonic radar → Wi-Fi WebSocket stream → ROS 2 Jazzy on an external
 alerts, 10-scan history, CSV and RViz2. All paths are relative to the App folder `~/ArduinoApps/radar-ros2`.
 Verification evidence is in [TEST_REPORT.md](TEST_REPORT.md) and `docs/evidence/`.
 
+> **Update 2026-12-01 (evening): C++ migration and RViz2 redesign.** The PC's WebSocket receiver / `/scan`
+> publisher is now a C++17 `rclcpp` node (§8, §18); the Python receiver was removed after the C++ replacement passed
+> all tests. The RViz2 view was redesigned (§9). The board side (sketch, App Lab Python, protocol) is unchanged.
+> Post-migration verification is build, mock, recorded-data and GUI only: **live hardware was not retested**
+> (sensor and servo powered off), see [TEST_REPORT.md §8](TEST_REPORT.md#8-stage-g-c-migration-and-rviz2-redesign-2026-12-01).
+
 ## 1. Project purpose
 
 Build a reproducible system in which clicking **Run** in Arduino App Lab starts a physical scanning ultrasonic radar.
@@ -43,7 +49,8 @@ Valid range 20–2000 mm (`kMinRangeMm`, `kMaxRangeMm`), also unchanged.
 | --- | --- | --- |
 | MCU firmware | `sketch/sketch.ino`, `sketch/radar_config.h`, `sketch/radar_protocol.h`, `sketch/sketch.yaml` | C++ (Arduino/Zephyr) |
 | Linux App | `python/main.py`, `python/scan_assembler.py`, `python/stream_server.py`, `python/radar_protocol.py`, `app.yaml` | Python 3.13 |
-| PC ROS 2 package `radar_ros2_pc` | `pc/ros2_ws/src/radar_ros2_pc/` | C++17 (analysis, monitor, CSV, markers), Python (network receiver, mock) |
+| PC ROS 2 package `radar_ros2_pc`, production nodes | `src/radar_ws_receiver*.cpp`, `src/ws_client.cpp`, `src/scan_schema.cpp`, `src/scan_conversion.cpp` (receiver); `src/obstacle_monitor_node.cpp`, `src/obstacle_analysis.cpp`, `src/marker_builder.cpp`, `src/csv_writer.cpp` (monitor) | **C++17, `rclcpp`** (Boost.Beast WebSocket, Boost.JSON) |
+| PC offline tools and configuration | `radar_ros2_pc/mock_radar_server.py`, `replay_radar_server.py`, `mock_scenarios.py`, `offline_server.py`, `launch/radar_pc.launch.py`, tests | Python (not ROS nodes, except the launch file which is configuration) |
 | Scripts | `scripts/setup_pc.sh`, `build_pc.sh`, `run_pc.sh`, `test_pc.sh`, `test_board.sh`, `capture_live.sh`, `verify_pc_on_board.sh` | bash |
 
 ```mermaid
@@ -51,8 +58,8 @@ sequenceDiagram
   participant M as MCU sketch
   participant L as Linux App (main.py)
   participant W as StreamServer :8765
-  participant R as radar_ws_receiver (PC)
-  participant O as obstacle_monitor (PC)
+  participant R as radar_ws_receiver (PC, C++)
+  participant O as obstacle_monitor (PC, C++)
   L->>M: Bridge.call radar_get_config (retry until OK)
   loop every sample (~86 ms)
     M-->>L: notify radar_sample(id, i, angle, mm, status, echo_us, t)
@@ -123,54 +130,108 @@ See [PROTOCOL.md §1](PROTOCOL.md#1-bridge-mcu--linux).
 - `GET /health` gives JSON diagnostics for `curl`.
 - Why WebSocket and not DDS:
   - The PC only makes an outbound TCP connection, which works through WSL2's default NAT, needs no multicast, and needs no Windows firewall inbound rules.
-  - The App Lab runtime already ships `websockets`, and Ubuntu 24.04 provides `python3-websockets`.
+  - The App Lab runtime already ships `websockets`; on the PC, Ubuntu 24.04's `libboost-dev` provides Boost.Beast
+    (RFC 6455 WebSocket client for C++), so no extra library has to be vendored.
   - The payload is one about 1.5 kB JSON frame per 1.3 s.
 
 ## 8. ROS 2 node architecture
 
 ```mermaid
 flowchart LR
-  WS(("ws://board:8765/radar")) --> RX["radar_ws_receiver<br/>radar_ros2_pc/ws_receiver.py"]
-  RX -->|"/scan LaserScan (Best Effort)"| MON["obstacle_monitor<br/>src/obstacle_monitor_node.cpp"]
+  WS(("ws://board:8765/radar")) --> RX["radar_ws_receiver (C++17)<br/>RadarWsClient: Boost.Beast<br/>ScanValidator: Boost.JSON"]
+  RX -->|"/scan LaserScan (SensorDataQoS)"| MON["obstacle_monitor (C++17)<br/>src/obstacle_monitor_node.cpp"]
   RX -->|"/radar/scan_info DiagnosticArray"| MON
-  RX -->|"/radar/connection_status String (latched)"| MON
-  RX -->|/diagnostics| D[ ]
+  RX -->|"/radar/connection_status String (transient local)"| MON
+  RX -->|"/diagnostics, /tf_static"| D[ ]
   MON -->|/radar/markers| RV[RViz2]
-  RX -->|/scan| RV
   MON -->|"/radar/obstacle_alert, /radar/risk_level,<br/>/radar/approach_status, /radar/min_distance"| S[ ]
   MON --> CSV[(CSV)]
-  MOCK["mock_radar_server<br/>(mode:=mock)"] -.-> WS
+  MOCK["mock_radar_server / replay_radar_server<br/>(Python offline tools, mode:=mock / replay)"] -.-> WS
 ```
 
-- **radar_ws_receiver** (Python, `RadarReceiver` in `radar_ros2_pc/ws_receiver.py:37`): asyncio client thread, data timeout and
-  reconnect back-off of 1→5 s. Validation is in `ScanValidator.validate` (`radar_ros2_pc/scan_schema.py:43`). It publishes
-  `/radar/scan_info` and then `/scan` with an identical stamp (`_handle_scan`, line 172). Python was chosen here
-  because it handles the WebSocket client without extra C++ dependencies.
-- **obstacle_monitor** (C++, `class ObstacleMonitor`, `src/obstacle_monitor_node.cpp:103`):
-  - `on_scan` (line 171) runs the analysis and publishes markers and alerts.
-  - `on_info` (line 213) joins metadata for the CSV by stamp. Unmatched scans are written after 1 s with derived reasons.
-  - `on_connection` (line 229) and `on_timer` (line 238) handle link loss and the 3.5 s data timeout through `expire` (line 245).
-- The analysis core is ROS-independent: `ObstacleAnalyzer` (`include/radar_ros2_pc/obstacle_analysis.hpp:79`, `src/obstacle_analysis.cpp`).
-- Launch file `launch/radar_pc.launch.py` (`mode:=live|mock`, `rviz`, `csv_output_dir`, …). Parameters are in `config/radar_pc.yaml`.
+**radar_ws_receiver** (C++17, `rclcpp`), split into ROS-independent and ROS parts:
+
+| Unit | File | Role |
+| --- | --- | --- |
+| `RadarWsClient` (pimpl `RadarWsClient::Impl`, per-connection `Session`) | `include/radar_ros2_pc/ws_client.hpp:54`, `src/ws_client.cpp:54`, `:174` | Boost.Beast WebSocket client on one private Asio (Boost.Asio, 비동기 I/O 라이브러리) thread. Each connection attempt is a `Session` object kept alive by its own pending handlers, so late completions of an old connection can never touch a new one. |
+| `ScanValidator::validate`, `parse_json_text`, `check_hello`, `scan_info_values` | `src/scan_schema.cpp:111`, `:262`, `:284`, `:324` | schema v1 rules ([PROTOCOL.md §3](PROTOCOL.md#3-pc-side-validation-rules-c-scanvalidatorvalidate-srcscan_schemacpp)), golden-master equal to the former Python validator |
+| `to_laser_scan`, `to_scan_info` | `src/scan_conversion.cpp:8`, `:26` | `ValidatedScan` → `LaserScan` (1:1 copy of the 11 slots, float32) and `/radar/scan_info` |
+| `class RadarWsReceiver : rclcpp::Node` | `include/radar_ros2_pc/radar_ws_receiver.hpp`, `src/radar_ws_receiver.cpp:40` | parameters, publishers, `on_message` (`:180`), `handle_scan` (`:219`), `handle_hello` (`:264`), `handle_heartbeat` (`:248`), 1 Hz `publish_diagnostics` (`:277`), `stop` (`:113`) |
+| `main` | `src/radar_ws_receiver_node.cpp` | `rclcpp::spin`, then `stop()` (joins the network thread) before `rclcpp::shutdown()` |
+
+- **Connection state machine** (`Impl::begin_attempt`, `Session::on_handshake` `:225`, `Session::fail` `:299`,
+  `Impl::session_finished`): `CONNECTING` → resolve + TCP connect + opening handshake under one
+  `connect_timeout_s` (5 s) deadline → `CONNECTED` → read loop → on any failure `DISCONNECTED` → wait the back-off
+  (1 → 2 → 4 → 5 s, reset after a successful connect) → `CONNECTING`. The same sequence and strings as before.
+- **Timeouts and keep-alive:** `data_timeout_s` (3 s) without a text/binary frame closes the link with a close frame
+  and reconnects (`Session::on_data_timeout` `:271`); the board's 1 Hz heartbeat keeps a healthy link alive. Beast's
+  keep-alive pings are sent after `ping_interval_s` (5 s) of silence and the link fails after twice that; server pings
+  are answered automatically. Frames larger than `max_message_bytes` (1 MiB) drop the connection. JSON nesting is
+  limited to 32.
+- **Threading:** WebSocket I/O, JSON parsing, validation and publishing run on the client's thread (rclcpp publishers
+  are thread-safe; the ROS executor is never blocked). Counters shared with the 1 Hz diagnostics timer are guarded by one
+  mutex. Publishing is skipped once the rclcpp context is shut down (`safe_publish` `:138`).
+- **Shutdown:** `RadarWsClient::stop()` (`src/ws_client.cpp:69`) posts the shutdown to the I/O thread (close frame if
+  connected, abort otherwise, cancel the back-off timer), waits at most `close_timeout_s` + 1 s, then joins. Measured:
+  Ctrl-C ends the whole launch in 0.15 s with every process "finished cleanly".
+- It publishes `/radar/scan_info` and then `/scan` with an identical stamp, as before, and, if `tf_parent_frame` is set
+  (launch default `base_link`), an identity static TF (Transform, 좌표계 변환) to `radar_link` so that RViz2's Fixed
+  Frame exists.
+
+**obstacle_monitor** (C++, `class ObstacleMonitor`, `src/obstacle_monitor_node.cpp:104`), unchanged in its analysis
+and CSV behaviour:
+  - `on_scan` (line 177) runs the analysis and publishes markers and alerts.
+  - `on_info` (line 220) joins metadata for the CSV by stamp (unmatched scans are written after 1 s with derived
+    reasons) and derives the `MOCK DATA` / `RECORDED REPLAY` label from the `server` key (`source_label_for`, line 267).
+  - `on_connection` (line 244) and `on_timer` (line 256) handle link loss and the 3.5 s data timeout through `expire`
+    (line 275). New: while no data flows, the `NO DATA` status follows the link state and is re-sent every second
+    (so an RViz started later still shows it).
+- The analysis core is ROS-independent: `ObstacleAnalyzer` (`include/radar_ros2_pc/obstacle_analysis.hpp:79`, `src/obstacle_analysis.cpp`). Thresholds and algorithms are unchanged.
+- Launch file `launch/radar_pc.launch.py` (`mode:=live|mock|replay`, `rviz`, `csv_output_dir`, `tf_parent_frame`, …). Parameters are in `config/radar_pc.yaml`.
 
 ## 9. RViz2 visualization
 
-`rviz/radar.rviz`: Fixed Frame `radar_link`, TopDownOrtho view, 0.25 m grid, axes, `/scan` (Best Effort, white
-flat squares), and `/radar/markers`. Marker builder: `src/marker_builder.cpp` (`build_scan_markers` line 113,
-`build_expired_markers` line 219, `risk_color` line 104).
+Redesigned on 2026-12-01 for **measurement accuracy, clarity and readability**. Marker builder:
+`src/marker_builder.cpp` (`build_scan_markers` line 308, `build_expired_markers` line 393, `add_guides` line 100,
+`add_text_line` line 186, `risk_color` line 255, `history_alpha` line 268). Screenshots: `docs/evidence/rviz/`.
+
+**Design rule.** Only two namespaces carry data, `current_points` and `history`, and their points are exactly the
+measured `(range, angle)` of valid samples: polar → `x = r·cos θ`, `y = r·sin θ` in `radar_link`. Nothing is
+interpolated, smoothed, extrapolated or added between the 11 directions; invalid samples (±inf, NaN, out of range) get
+no point and no ray. Tests check this marker by marker against the input scans (`Markers.NoArtificialMeasurements`,
+`test_pipeline`, and on real recorded data `test_replay`).
 
 | Namespace | Marker | Meaning |
 | --- | --- | --- |
-| `zones` | LINE_STRIP arcs, LINE_LIST edges, CUBE, TEXT | 0.5 m (red), 1.0 m (yellow), 2.0 m (gray) arcs over the ±75° fan, sensor body |
-| `rays` | LINE_LIST | one ray per slot, colored by that sample's zone. Invalid directions are faint gray to 2 m |
-| `current_points` | SPHERE_LIST | valid samples of the current scan, green/yellow/red by distance |
-| `history` | SPHERE_LIST ids 1..15 | previous 9 scans, blue, alpha falling with age. Unused ids are DELETEd, so the 11th scan really removes the oldest |
-| `nearest` | SPHERE | minimum valid distance, in the **current risk color** (green/yellow/red; gray when UNKNOWN) |
-| `approach` | ARROW (magenta) | direction classified APPROACHING |
-| `status` | TEXT_VIEW_FACING | `DANGER 0.42 m @ +15 deg` / `APPROACHING +0 deg -0.24 m in 2 scans` / `valid 10/11 history 10 scan 123 link CONNECTED` |
+| `guides` (static, lifetime 0) | LINE_STRIP arcs 0.006 m, LINE_LIST, TEXT, CUBE | thin arcs at 0.5 m (faint red), 1.0 m (faint yellow), 2.0 m (gray); ±75° FOV edges; one tick per measurement direction outside 2 m; labels `0.5m 1.0m 2.0m` outside the fan; sensor body |
+| `current_points` | SPHERE_LIST, 0.05 m, bright cyan | valid samples of the current scan; one consistent color (no per-point rainbow) |
+| `history` ids 1..9 | SPHERE_LIST, 0.032 → 0.022 m, gray-blue, alpha 0.50 → 0.08 | previous 9 scans (10 cycles with the current one), neutral (not risk colored). Unused ids are always sent as DELETE, so the 11th scan drops the oldest and nothing lingers |
+| `nearest` | LINE_STRIP ring, 0.08 m diameter | around (not over) the nearest valid sample, in the current risk color (green/yellow/red; none when UNKNOWN) |
+| `approach` | ARROW, magenta, just outside the 2 m arc | points in along the direction classified APPROACHING; DELETE otherwise. It marks a direction only, no 2D track is inferred, and it never covers a measurement |
+| `status` ids 0.., 20.., 60.. | TEXT_VIEW_FACING, one marker per word | `DANGER  0.42 m @ +15 deg` (risk color) / `approach … | valid 10/11 | link CONNECTED` / `MOCK DATA` or `RECORDED REPLAY (not the live sensor)` |
+| `rays` (only with `show_diagnostic_rays: true`) | LINE_LIST 0.003 m, alpha 0.22 | sensor → measured point, valid samples only |
 
 Data markers have a 3 s lifetime, so they also vanish if the monitor dies. On timeout or link loss the monitor
-publishes DELETEALL, the static zones and a gray `UNKNOWN NO DATA` text.
+publishes DELETEALL, the static guides and a gray `UNKNOWN NO DATA` status with the reason and link state.
+
+Findings that shaped the redesign (all verified on screen under WSLg, TEST_REPORT §8.5):
+
+1. **Camera orientation.** The previous `radar.rviz` had `Angle: 1.5708`. RViz2's TopDownOrtho rotates the camera
+   about Z, so screen-up is `(−sin a, cos a)`: +1.5708 made **+X point down** (screenshot
+   `rviz_OLD_config_forward_points_down.png`). The new config uses `Angle: -1.5708` (forward up, +Y = +75° on the
+   left), `X: 0.95` (sensor in the lower part), `Scale: 210` px/m (the whole fan, the arrow and the status fit a
+   1280×860 window). The `radar_link` convention and the data are unchanged.
+2. **Text spacing.** `rviz_rendering::MovableText` gives every ASCII space a fixed width taken at its default text
+   height (about 0.5 m on screen, whatever `scale.z` is). That is why the old status lines were spread across the
+   view. A Marker message cannot change it, so each word is now its own marker, laid out with Liberation Sans advance
+   widths (the RViz2 font) and centred on the sensor axis (`add_text_line`). Each line always sends its full id range
+   (ADD or DELETE), so a shorter line never leaves stale words. The layout follows the default view orientation.
+3. **Fixed Frame warning.** Without any TF, RViz2 shows "Global Status: Warn" for Fixed Frame `radar_link`. The
+   receiver now publishes an identity static TF `base_link → radar_link` (launch argument `tf_parent_frame`).
+4. **No screen overlay.** RViz2 has no built-in screen-fixed text; a plugin (e.g. `rviz_2d_overlay_plugins`) was not
+   added. The status is world-fixed text below the sensor, outside the data fan, and documented as such.
+5. **Duplicate rendering.** The raw `/scan` LaserScan display is kept for diagnostics but disabled, so points are not
+   drawn twice. The RViz render rate (30 fps) is not a data rate: data change at the scan rate (~0.76 Hz).
 
 ## 10. Obstacle detection
 
@@ -256,18 +317,23 @@ approach_angle_deg, approach_change_m, approach_consecutive_scans, history_scans
 
 Summary (details and commands in [TEST_REPORT.md](TEST_REPORT.md)):
 
-- Board tests 15/15. PC tests 45/45 test cases in 6 suites, covering all 24 required mock cases.
+- Board tests 15/15. Before the migration: PC tests 45/45 test cases in 6 suites, covering all 24 required mock cases.
+- After the C++ migration (WSL2 Ubuntu 24.04 x86_64 on the user's PC): **110/110 test cases in 12 suites**, clean
+  build with `-Wall -Wextra -Wpedantic` and 0 warnings, ASan/UBSan (AddressSanitizer / UndefinedBehaviorSanitizer,
+  메모리·미정의 동작 검사기) clean, TSan (ThreadSanitizer, 데이터 경쟁 검사기) 0 races, GUI smoke tests in RViz2 with
+  mock and recorded data.
 - Firmware, App Lab release and ROS package builds succeed.
-- Real hardware data path verified, unpowered and then powered.
-- Real data reached ROS `/scan`, alerts and CSV (on the board's own network stack).
+- Real hardware data path verified, unpowered and then powered (before the migration).
+- Real data reached ROS `/scan`, alerts and CSV (on the board's own network stack, before the migration). After the
+  migration the same recorded real scans were replayed through the C++ pipeline unchanged (`test_replay`).
 
 **Not tested:**
-- a separate PC over Wi-Fi
-- WSL2
-- RViz2 display
+- a separate PC over Wi-Fi (the C++ receiver against the real board: **LIVE HARDWARE NOT RETESTED** after the migration)
 - visual confirmation of the servo sweep
 - a controlled moving-target approach test
 - clicking Run in the App Lab GUI
+
+WSL2 and the RViz2 display, untested before, are now tested with mock and recorded data.
 
 ## 16. Known limitations
 
@@ -283,7 +349,13 @@ Summary (details and commands in [TEST_REPORT.md](TEST_REPORT.md)):
 - **Clock:** `/scan` stamps are PC reception times. There is no clock synchronization; MCU-relative timing is kept in `sweep_ms`, `period_ms` and `offset_ms`.
 - **Security:** the WebSocket stream is unauthenticated and plain (LAN use only).
 - **First scan:** it is usually incomplete when the App starts mid-sweep, and is flagged accordingly.
-- **Verification environment:** the PC package was verified on arm64 inside a container, not on an x86_64 WSL2 PC.
+- **Verification environment:** before the migration the PC package was verified on arm64 inside a container; the C++
+  version was verified on the user's x86_64 WSL2 PC, but only with mock and recorded data.
+- **RViz2 text:** world-fixed and laid out for the default view; after rotating the view, reload the config.
+- **Source label timing:** `MOCK DATA` / `RECORDED REPLAY` is derived from `/radar/scan_info`; if the very first
+  `/scan` is drawn before its metadata arrives, the label follows a few milliseconds later as a separate update.
+- **Hostname resolution:** `connect_timeout_s` bounds connection attempts, but a hostname whose DNS lookup hangs can
+  delay process exit until `getaddrinfo` returns. Use an IP address for `board_host` (the default).
 
 ## 17. Future improvements
 
@@ -292,5 +364,52 @@ Summary (details and commands in [TEST_REPORT.md](TEST_REPORT.md)):
 - A bidirectional sweep (no 450 ms return) for about a 40 % higher scan rate. Approach comparisons would need per-direction time deltas.
 - Optional token authentication and TLS for the WebSocket (`websockets` supports both).
 - Time synchronization (NTP offset in the heartbeat) to stamp `/scan` at measurement time.
-- Publish a static TF and a `sensor_msgs/Range` per direction for other ROS tools.
-- Offline replay of `docs/evidence/*.json` captures through the mock server for regression tests on real data.
+- A `sensor_msgs/Range` per direction for other ROS tools (the static TF and the offline replay of
+  `docs/evidence/*.json` captures are done).
+- A screen-fixed status overlay if an RViz2 overlay plugin becomes acceptable as a dependency.
+
+## 18. C++ migration of the PC receiver (2026-12-01)
+
+**Why and what.** All production ROS 2 publishers/subscribers on the PC are now C++17/`rclcpp`. The Python
+`radar_ros2_pc/ws_receiver.py` (rclpy + `websockets`) and `radar_ros2_pc/scan_schema.py` were replaced by
+`radar_ws_receiver` (same executable and node name, same parameters, topics, message types, QoS, status strings and
+`/radar/scan_info` format) and removed once the C++ node passed every test. `obstacle_monitor` kept its analysis and CSV
+logic; it changed only in its markers (§9) and the status refresh.
+
+**Dependencies (Ubuntu 24.04 packages, nothing vendored):** Boost.Beast/Asio (`libboost-dev`, header-only) for the
+RFC 6455 WebSocket client, Boost.JSON (`libboost-json-dev`) for parsing, `rclcpp`, `tf2_ros`, the message packages.
+Boost.JSON was chosen over e.g. nlohmann-json because it is part of the same Boost installation, keeps
+int64/uint64/double/bool distinct (needed for the `isinstance(x, int)`-style checks) and was already installed.
+
+**How equivalence was established.** Before anything was changed, the original Python validator and the receiver's
+`scan_info` formatting were run on 150 messages (all mock scenarios and faults, the board fixtures, the 55 recorded
+powered-hardware scans and 40 edge cases) and the results stored as a golden master
+(`test/fixtures/schema_golden_python_v1.json`, generator kept in `docs/evidence/migration/`). The C++ validator
+reproduces every decision and value bit-exactly (`SchemaGolden.MatchesOriginalPythonValidator`), including REP 117
+encodings, banker's rounding of fractional millimetres, the upper-median `time_increment` and Python's float `repr`
+in `linux_time`. The old launch integration tests (`test_pipeline`, `test_reconnect`) run unchanged against the C++
+node, and the test now asserts that the installed `radar_ws_receiver` is an ELF binary.
+
+**Deliberate differences** (documented in PROTOCOL.md §3): explicit `geometry_mismatch` check against −75°/15°;
+booleans and strings are no longer coerced to numbers; a non-numeric `angle_deg` is a `bad_sample` rejection (the
+Python node raised and dropped the connection); the session memory is bounded (16); `/radar/scan_info` has the
+extra key `server`; `/diagnostics` has extra keys; the node exits with code 0 on Ctrl-C (the Python node: −2).
+
+**Abbreviations.**
+
+| Term | Full term | 설명 |
+| --- | --- | --- |
+| QoS | Quality of Service | 토픽 통신 품질 정책 (Reliable/Best Effort, Volatile/Transient Local, depth) |
+| DDS | Data Distribution Service | ROS 2의 발행/구독 미들웨어 |
+| TF | Transform (tf2) | 좌표계 간 변환 트리 |
+| REP | ROS Enhancement Proposal | ROS 표준 규약 문서 (REP 117: 무효 거리 표기) |
+| JSON | JavaScript Object Notation | 텍스트 데이터 형식 |
+| RFC 6455 | Request for Comments 6455 | WebSocket 프로토콜 표준 |
+| Asio / Beast | Boost.Asio / Boost.Beast | C++ 비동기 네트워크 I/O / HTTP·WebSocket 라이브러리 |
+| ELF | Executable and Linkable Format | 리눅스 실행 파일 형식 (C++ 바이너리 확인에 사용) |
+| ASan / UBSan / TSan | Address / UndefinedBehavior / Thread Sanitizer | 메모리 오류 / 미정의 동작 / 데이터 경쟁 검사기 |
+| ASLR | Address Space Layout Randomization | 주소 공간 무작위화 (TSan 실행 시 비활성화 필요) |
+| WSLg | Windows Subsystem for Linux GUI | WSL에서 리눅스 GUI(RViz2) 표시 |
+| FOV | Field of View | 센서 시야각 (±75°) |
+| CSV | Comma-Separated Values | 쉼표 구분 텍스트 표 |
+| HUD | Heads-Up Display | 화면 고정 정보 표시 (RViz2 기본 기능에는 없음) |

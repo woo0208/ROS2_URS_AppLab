@@ -66,17 +66,39 @@ most 16 messages; a slow client loses its oldest messages, and memory stays boun
  "assembler":{"samples":10335,"duplicate_samples":0,"...":0}}
 ```
 
-## 3. PC-side validation rules (`radar_ros2_pc/scan_schema.py`)
+## 3. PC-side validation rules (C++: `ScanValidator::validate`, `src/scan_schema.cpp`)
+
+The PC receiver is the C++17 node `radar_ws_receiver` (Boost.Beast WebSocket client, Boost.JSON parser). Its
+validator is a port of the former Python `scan_schema.py`; its decisions and values are pinned by a golden master
+recorded from the Python code before it was removed (`test/fixtures/schema_golden_python_v1.json`: 65 cases,
+150 messages including 55 real powered-hardware scans; `test_scan_schema.cpp`). The protocol itself is unchanged.
 
 | Condition | Result |
 | --- | --- |
+| malformed JSON (or nesting deeper than 32) | rejected `bad_json` |
 | wrong `type` / `schema_version`, missing fields | rejected (`not_a_scan`, `schema_version`, `missing_field`) |
-| `geometry.count`, `sample_count` or `len(samples)` ≠ 11 | rejected `sample_count` |
-| `sample_index` out of range / repeated | rejected `bad_index` / `duplicate_index` |
+| `geometry` not an object, or `start_deg` / `step_deg` / `count` not numbers, `step_deg` ≤ 0 | rejected `bad_geometry` |
+| `samples` not a list | rejected `bad_samples` |
+| `geometry.count`, `sample_count` or `len(samples)` ≠ 11 (a structurally incomplete scan) | rejected `sample_count` |
+| fan differs from −75° + i·15° by > 0.5° at either end (`expected_start_deg`, `expected_step_deg`) | rejected `geometry_mismatch` (new explicit check; before, geometry was only checked for self-consistency) |
+| a sample is not an object, lacks a required field, or `angle_deg` is not a number | rejected `bad_sample` |
+| `sample_index` not an integer / out of range / repeated | rejected `bad_index` / `duplicate_index` |
 | `angle_deg` differs from `start + i·step` by > 0.5° | rejected `angle_mismatch` |
-| `scan_id` ≤ last accepted id of the same session | rejected `duplicate_scan_id` |
+| `scan_id` not an integer | rejected `bad_scan_id` |
+| `scan_id` ≤ last accepted id of the same session (the last 16 sessions are remembered) | rejected `duplicate_scan_id` |
 | samples out of order | accepted, re-ordered by `sample_index` |
-| `complete: false` (missing slots) | accepted, missing slots are invalid (`NaN`) |
+| `complete: false` with all 11 slots (board-flagged missing slots) | accepted, missing slots are invalid (`NaN`) |
 | `valid: true` but distance outside 0.02–2.0 m | that slot becomes invalid (`too_near`/`too_far`) |
 
-LaserScan range encoding (REP 117): valid → metres. `echo_timeout`, `too_far` → `+inf`. `too_near` → `-inf`. Everything else → `NaN`.
+LaserScan range encoding (REP 117, ROS Enhancement Proposal 117: invalid-range convention): valid → metres
+(`distance_mm / 1000`, never interpolated). `echo_timeout`, `too_far` → `+inf`. `too_near` → `-inf`. Everything else
+(`no_echo`, `echo_stuck_high`, `servo_fault`, `missing`, `invalid`, unknown reasons) → `NaN`.
+
+Intentionally stricter than the Python code (inputs the board never sends): JSON booleans are not accepted as
+numbers (`schema_version: true`, `sample_index: true`), strings are not converted to numbers (`count: "11"`), and a
+non-numeric `angle_deg` is rejected instead of raising an internal error that used to drop the connection.
+
+The hello message is checked too (`check_hello`): a schema version or geometry that differs from the expected one
+is logged as an error and reported as `hello_compatible=false` in `/diagnostics`; the connection stays open and each
+scan is still validated on its own. `/radar/scan_info` gained one key, `server` (the hello's `server` string), which
+`obstacle_monitor` uses to label mock and replayed data; all other keys keep their order and format.

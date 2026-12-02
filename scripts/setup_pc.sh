@@ -12,8 +12,10 @@ CHECK_ONLY=0
 [ "${VERSION_CODENAME:-}" = "noble" ] || echo "WARNING: expected Ubuntu 24.04 (noble), found ${PRETTY_NAME:-unknown}" >&2
 if grep -qi microsoft /proc/version 2>/dev/null; then info "WSL2 detected (default NAT networking is sufficient)"; fi
 
-PKGS=(build-essential cmake python3-colcon-common-extensions python3-websockets python3-pytest
-      ros-jazzy-ros-base ros-jazzy-rviz2 ros-jazzy-sensor-msgs ros-jazzy-visualization-msgs
+# C++ receiver: Boost.Asio/Beast (libboost-dev, header-only) + Boost.JSON (libboost-json-dev).
+# python3-websockets is only for the offline mock/replay servers and the integration tests.
+PKGS=(build-essential cmake libboost-dev libboost-json-dev python3-colcon-common-extensions python3-websockets
+      python3-pytest python3-yaml ros-jazzy-ros-base ros-jazzy-rviz2 ros-jazzy-sensor-msgs ros-jazzy-visualization-msgs
       ros-jazzy-diagnostic-msgs ros-jazzy-ament-cmake-gtest ros-jazzy-ament-cmake-pytest
       ros-jazzy-launch-testing-ament-cmake ros-jazzy-launch-testing-ros)
 

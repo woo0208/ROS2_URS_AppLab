@@ -1,6 +1,7 @@
 // obstacle_monitor: subscribes to /scan and the receiver's per-scan metadata, computes risk and
 // approach, publishes RViz markers and alert topics, and logs raw + summary CSV files.
 
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
@@ -122,6 +123,11 @@ public:
     style_.lifetime_s = declare_parameter("marker_lifetime_s", 3.0);
     style_.danger_m = p.danger_distance_m;
     style_.warning_m = p.warning_distance_m;
+    style_.history_size = p.history_size;
+    style_.show_rays = declare_parameter("show_diagnostic_rays", false);
+    // Empty: derived from the hello "server" string forwarded in /radar/scan_info (MOCK / REPLAY).
+    source_label_param_ = declare_parameter("source_label", std::string(""));
+    style_.source_label = source_label_param_;
 
     const bool csv_enabled = declare_parameter("csv_enabled", true);
     std::string dir = declare_parameter("csv_output_dir", std::string(""));
@@ -184,6 +190,7 @@ private:
     if (!scan.ranges.empty()) {
       style_.fov_min_rad = msg.angle_min;
       style_.fov_max_rad = msg.angle_min + msg.angle_increment * static_cast<double>(scan.ranges.size() - 1);
+      style_.sample_count = scan.ranges.size();
     }
 
     const AnalysisResult result = analyzer_->update(scan);
@@ -214,6 +221,14 @@ private:
     if (msg.status.empty()) return;
     ScanInfo info;
     for (const auto &kv : msg.status.front().values) info.values[kv.key] = kv.value;
+    if (source_label_param_.empty()) {
+      const std::string label = source_label_for(info.get("server"));
+      if (label != style_.source_label) {
+        // /scan of this stamp may already be drawn without the label: show it right away.
+        style_.source_label = label;
+        markers_pub_->publish(source_label_markers(style_, msg.header.stamp, expired_ ? 0.0 : style_.lifetime_s));
+      }
+    }
     const int64_t stamp_ns = to_ns(msg.header.stamp);
     for (auto it = pending_.begin(); it != pending_.end(); ++it) {
       if (it->stamp_ns == stamp_ns) {
@@ -230,8 +245,11 @@ private:
     if (state == connection_) return;
     RCLCPP_INFO(get_logger(), "Receiver connection: %s -> %s", connection_.c_str(), state.c_str());
     connection_ = state;
-    if (state != "CONNECTED") {
+    if (state != "CONNECTED" && !expired_) {
       expire("connection " + state);
+    } else if (expired_) {
+      // Keep the NO DATA status in step with the link instead of showing a stale state.
+      publish_expired(state == "CONNECTED" ? "connected, waiting for /scan" : "connection " + state);
     }
   }
 
@@ -239,7 +257,19 @@ private:
     flush_pending(false);
     if (!expired_ && last_scan_time_ && (now() - *last_scan_time_).seconds() > scan_timeout_s_) {
       expire("no /scan for " + fixed(scan_timeout_s_, 1) + " s");
+    } else if (expired_ && (now() - last_expired_publish_).seconds() > 1.0) {
+      // Re-send guides + NO DATA (without DELETEALL) so an RViz started later still shows them.
+      markers_pub_->publish(build_expired_markers(style_, expired_reason_, connection_, now(), false));
+      last_expired_publish_ = now();
     }
+  }
+
+  static std::string source_label_for(const std::string &server) {
+    std::string upper = server;
+    for (auto &c : upper) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    if (upper.find("REPLAY") != std::string::npos) return "RECORDED REPLAY";
+    if (upper.find("MOCK") != std::string::npos) return "MOCK DATA";
+    return "";
   }
 
   void expire(const std::string &reason) {
@@ -259,7 +289,9 @@ private:
   }
 
   void publish_expired(const std::string &reason) {
-    markers_pub_->publish(build_expired_markers(style_, reason, now()));
+    expired_reason_ = reason;
+    last_expired_publish_ = now();
+    markers_pub_->publish(build_expired_markers(style_, reason, connection_, last_expired_publish_));
   }
 
   void log_transitions(const AnalysisResult &r) {
@@ -370,6 +402,9 @@ private:
 
   std::unique_ptr<ObstacleAnalyzer> analyzer_;
   MarkerStyle style_;
+  std::string source_label_param_;
+  std::string expired_reason_;
+  rclcpp::Time last_expired_publish_{0, 0, RCL_ROS_TIME};
   double scan_timeout_s_ = 3.5;
   std::unique_ptr<AsyncCsvWriter> raw_csv_;
   std::unique_ptr<AsyncCsvWriter> summary_csv_;

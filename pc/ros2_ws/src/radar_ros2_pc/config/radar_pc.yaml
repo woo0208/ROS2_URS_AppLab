@@ -1,5 +1,5 @@
-# Parameters for the external-PC pipeline. Edit board_host to your UNO Q's Wi-Fi address
-# (or pass board_host:=... to the launch file / scripts/run_pc.sh --host ...).
+# Parameters for the external-PC pipeline (both nodes are C++/rclcpp). Edit board_host to your
+# UNO Q's Wi-Fi address (or pass board_host:=... to the launch file / scripts/run_pc.sh --host ...).
 radar_ws_receiver:
   ros__parameters:
     board_host: "192.168.0.194"
@@ -7,13 +7,19 @@ radar_ws_receiver:
     board_path: "/radar"
     frame_id: "radar_link"
     data_timeout_s: 3.0          # no message (scan or 1 Hz heartbeat) for this long -> reconnect
-    reconnect_min_s: 1.0
+    reconnect_min_s: 1.0         # back-off 1 -> 2 -> 4 -> 5 s, reset after a successful connect
     reconnect_max_s: 5.0
-    connect_timeout_s: 5.0
+    connect_timeout_s: 5.0       # TCP connect + WebSocket opening handshake
+    ping_interval_s: 5.0         # keep-alive ping after 5 s of silence; link fails after 10 s
+    close_timeout_s: 2.0         # closing handshake limit (bounds shutdown)
+    max_message_bytes: 1048576   # larger frames drop the connection (bounded memory)
     expected_sample_count: 11
+    expected_start_deg: -75.0    # index 0; index 5 = 0 deg; index 10 = +75 deg
+    expected_step_deg: 15.0
     angle_tolerance_deg: 0.5
     range_min_m: 0.02
     range_max_m: 2.0
+    tf_parent_frame: ""          # launch sets "base_link": identity static TF base_link -> radar_link
 
 obstacle_monitor:
   ros__parameters:
@@ -27,5 +33,7 @@ obstacle_monitor:
     history_size: 10             # latest 10 scan cycles shown (current + 9 fading)
     scan_timeout_s: 3.5          # no /scan for this long -> markers cleared, UNKNOWN, history reset
     marker_lifetime_s: 3.0
+    show_diagnostic_rays: false  # true: thin faint sensor->point segments for valid samples only
+    source_label: ""             # empty: "MOCK DATA" / "RECORDED REPLAY" derived from the server hello
     csv_enabled: true
     csv_output_dir: ""           # empty -> ~/radar_ros2_data ; files are never overwritten

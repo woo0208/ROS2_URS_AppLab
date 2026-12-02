@@ -16,6 +16,7 @@ import time
 import websockets
 
 from radar_ros2_pc import mock_scenarios as ms
+from radar_ros2_pc.offline_server import run_until_signal
 
 
 class MockServer:
@@ -88,14 +89,17 @@ class MockServer:
         cycles = 0
         while True:
             stop_after = self.args.drop_after if self.args.drop_after else None
-            server = await websockets.serve(self.handler, self.args.host, self.args.port)
+            # close_timeout bounds Ctrl-C shutdown (websockets waits 10 s per connection by default)
+            server = await websockets.serve(self.handler, self.args.host, self.args.port, close_timeout=1.0)
             print(f"[mock] serving scenario '{self.args.scenario}' on ws://{self.args.host}:{self.args.port}/radar "
                   f"every {self.args.period:.2f} s", flush=True)
             if stop_after:
                 stop_after += self.sent_scans
-            result = await self.produce(stop_after)
-            server.close()
-            await server.wait_closed()
+            try:
+                result = await self.produce(stop_after)
+            finally:  # also on Ctrl-C: close the listening socket and the connections
+                server.close()
+                await server.wait_closed()
             if result == "done":
                 print("[mock] max scans reached, exiting", flush=True)
                 return
@@ -122,10 +126,7 @@ def parse_args(argv):
 
 def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    try:
-        asyncio.run(MockServer(args).run())
-    except KeyboardInterrupt:
-        pass
+    run_until_signal(lambda: MockServer(args).run())
 
 
 if __name__ == "__main__":

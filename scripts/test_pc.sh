@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build and run all automated PC tests (C++ gtest, Python pytest, launch integration tests).
-# No hardware needed: integration tests use the mock WebSocket source on localhost.
+# No hardware needed: integration tests use the mock and the recorded-data replay WebSocket
+# sources on localhost.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common_pc.sh"
 source_ros
