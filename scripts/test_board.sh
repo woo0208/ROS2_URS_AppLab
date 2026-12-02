@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Board-side tests (run ON the UNO Q). Uses the App Lab Python runtime image that the App itself
-# runs in, so the tested Python/websockets versions are the deployed ones. No hardware needed.
+# 보드 쪽 자동 시험 (UNO Q 보드 위에서 실행).
+# 앱이 실제로 돌아가는 App Lab Python 실행 환경(이미지)을 그대로 써서, 실제 배포되는 Python·websockets
+# 버전으로 시험합니다. 센서 등 하드웨어는 필요 없습니다.
 set -euo pipefail
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE="${RADAR_APP_IMAGE:-$(docker images --format '{{.Repository}}:{{.Tag}}' ghcr.io/arduino/app-bricks/python-apps-base | head -n1)}"

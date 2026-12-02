@@ -19,7 +19,8 @@ find_package(geometry_msgs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package(Threads REQUIRED)
 
-# ROS-independent analysis + CSV core, and the ROS-message marker builder.
+# ROS 없이 쓸 수 있는 분석 + CSV 핵심 부품(radar_core), 그리고 ROS 마커 메시지를 만드는 부품(radar_markers).
+# 이렇게 나눠 두면 분석 로직을 ROS 없이 단위 시험할 수 있습니다.
 add_library(radar_core STATIC src/obstacle_analysis.cpp src/csv_writer.cpp)
 target_include_directories(radar_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)

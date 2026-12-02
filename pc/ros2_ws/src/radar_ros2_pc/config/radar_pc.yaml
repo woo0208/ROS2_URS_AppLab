@@ -1,31 +1,33 @@
-# Parameters for the external-PC pipeline. Edit board_host to your UNO Q's Wi-Fi address
-# (or pass board_host:=... to the launch file / scripts/run_pc.sh --host ...).
+# 외부 PC 프로그램의 설정값. board_host 를 내 UNO Q의 Wi-Fi 주소로 바꾸세요
+# (또는 실행할 때 board_host:=... / scripts/run_pc.sh --host ... 로 넘겨도 됩니다).
+# --- 수신 노드 (보드 접속·메시지 검사) ---
 radar_ws_receiver:
   ros__parameters:
-    board_host: "192.168.0.194"
-    board_port: 8765
+    board_host: "192.168.0.194"   # UNO Q 보드 IP
+    board_port: 8765             # 보드 WebSocket 포트
     board_path: "/radar"
-    frame_id: "radar_link"
-    data_timeout_s: 3.0          # no message (scan or 1 Hz heartbeat) for this long -> reconnect
-    reconnect_min_s: 1.0
-    reconnect_max_s: 5.0
-    connect_timeout_s: 5.0
-    expected_sample_count: 11
-    angle_tolerance_deg: 0.5
-    range_min_m: 0.02
-    range_max_m: 2.0
+    frame_id: "radar_link"       # /scan 의 좌표계 이름 (RViz2 Fixed Frame과 같아야 함)
+    data_timeout_s: 3.0          # 이 시간 동안 아무 메시지(스캔 또는 1초 heartbeat)도 없으면 재접속
+    reconnect_min_s: 1.0         # 재접속 간격: 1초부터 시작해 실패마다 2배
+    reconnect_max_s: 5.0         # 재접속 간격 최대값
+    connect_timeout_s: 5.0       # 접속 시도 1회 최대 대기 시간
+    expected_sample_count: 11    # 스캔 1회의 칸 수 (펌웨어와 같아야 함, 다르면 거부)
+    angle_tolerance_deg: 0.5     # 칸 각도가 예상과 이보다 많이 다르면 거부
+    range_min_m: 0.02            # 유효 거리 최소 (2 cm)
+    range_max_m: 2.0             # 유효 거리 최대 (2 m)
 
+# --- 분석 노드 (위험도·접근 판단, 화면 마커, CSV) ---
 obstacle_monitor:
   ros__parameters:
     frame_id: "radar_link"
-    danger_distance_m: 0.50      # min valid distance <= 0.50 m -> DANGER
-    warning_distance_m: 1.00     # <= 1.00 m -> WARNING, otherwise SAFE; no valid sample -> UNKNOWN
-    hysteresis_m: 0.05           # lowering the level needs 0.05 m extra clearance
-    approach_min_decrease_m: 0.05
-    approach_max_decrease_m: 0.75
-    approach_consecutive_scans: 2
-    history_size: 10             # latest 10 scan cycles shown (current + 9 fading)
-    scan_timeout_s: 3.5          # no /scan for this long -> markers cleared, UNKNOWN, history reset
-    marker_lifetime_s: 3.0
-    csv_enabled: true
-    csv_output_dir: ""           # empty -> ~/radar_ros2_data ; files are never overwritten
+    danger_distance_m: 0.50      # 유효한 최소 거리가 0.50 m 이하 -> DANGER(위험)
+    warning_distance_m: 1.00     # 1.00 m 이하 -> WARNING(경고), 그 외 SAFE. 유효값이 없으면 UNKNOWN
+    hysteresis_m: 0.05           # 위험도를 낮출 때는 경계보다 0.05 m 더 멀어져야 함 (깜빡임 방지)
+    approach_min_decrease_m: 0.05   # 같은 방향에서 이 이상 줄어야 "감소"로 인정
+    approach_max_decrease_m: 0.75   # 이보다 크게 줄면 튄 값으로 보고 무시
+    approach_consecutive_scans: 2   # "감소"가 연속 이 횟수만큼 나오면 APPROACHING
+    history_size: 10             # 화면에 보여 줄 최근 스캔 수 (현재 1 + 점점 옅어지는 이전 9)
+    scan_timeout_s: 3.5          # 이 시간 동안 /scan 이 없으면 화면 비움, UNKNOWN, 기록 초기화
+    marker_lifetime_s: 3.0       # 마커가 갱신 없이 화면에 남는 최대 시간
+    csv_enabled: true            # CSV 기록 켜기/끄기
+    csv_output_dir: ""           # 비우면 ~/radar_ros2_data 에 저장. 파일은 절대 덮어쓰지 않음

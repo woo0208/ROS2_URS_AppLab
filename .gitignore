@@ -1,6 +1,6 @@
-# App Lab build cache
+# App Lab 빌드 임시 파일
 .cache/
-# PC build/test outputs
+# PC 빌드·시험 결과물과 측정 데이터(CSV), Python 임시 파일
 pc/ros2_ws/build/
 pc/ros2_ws/install/
 pc/ros2_ws/log/

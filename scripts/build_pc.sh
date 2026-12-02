@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the external-PC ROS 2 workspace (pc/ros2_ws).
+# 외부 PC용 ROS 2 작업 공간(pc/ros2_ws)을 빌드합니다. 설치(setup_pc.sh) 다음에 한 번 실행하세요.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common_pc.sh"
 source_ros

@@ -1,7 +1,7 @@
-"""Capture N consecutive real scans from the running radar-ros2 App's WebSocket stream and
-print a per-scan report (valid/invalid slots, distances, failure reasons, sweep duration).
+"""실행 중인 radar-ros2 앱의 WebSocket 스트림에서 실제 스캔을 연속 N개 받아 기록하고,
+스캔마다 보고서(유효/무효 칸, 거리, 실패 이유, 한 번 훑는 시간)를 출력합니다.
 
-Run on the board (App Lab runtime image provides `websockets`):
+보드 위에서 실행 (App Lab 실행 환경에 websockets 가 들어 있음):
   bash scripts/capture_live.sh [--host 192.168.0.194] [--scans 10] [--out docs/evidence/x.json]
 """
 
@@ -28,7 +28,7 @@ async def capture(uri, n, timeout):
             elif msg["type"] == "scan":
                 msg["_pc_receive_time"] = time.time()
                 if first_seen is None:
-                    first_seen = msg  # replayed latest scan; skip so the capture is consecutive & live
+                    first_seen = msg  # 접속 직후 다시 보내 주는 "최근 스캔"은 건너뜀 -> 연속된 실시간 스캔만 기록
                     continue
                 scans.append(msg)
     return hello, scans, heartbeats

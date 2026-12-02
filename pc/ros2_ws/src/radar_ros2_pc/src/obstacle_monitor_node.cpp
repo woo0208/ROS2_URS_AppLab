@@ -1,5 +1,11 @@
-// obstacle_monitor: subscribes to /scan and the receiver's per-scan metadata, computes risk and
-// approach, publishes RViz markers and alert topics, and logs raw + summary CSV files.
+// obstacle_monitor 노드 (PC에서 실행되는 ROS 2 분석 노드).
+//
+// 하는 일:
+//   1. /scan (거리 11칸)과 /radar/scan_info (스캔 번호·실패 이유 등 부가 정보)를 받습니다.
+//   2. 위험도(SAFE/WARNING/DANGER/UNKNOWN)와 접근 여부(APPROACHING 등)를 판단합니다.
+//   3. RViz2용 마커와 경고 토픽들을 발행합니다.
+//   4. 원본(raw)·요약(summary) CSV 파일 2개에 기록합니다.
+//   5. 연결이 끊기거나 3.5초 동안 데이터가 없으면 화면을 비우고 UNKNOWN으로 바꿉니다.
 
 #include <chrono>
 #include <cmath>
@@ -36,20 +42,24 @@ using sensor_msgs::msg::LaserScan;
 
 constexpr double kRadToDeg = 180.0 / M_PI;
 
+// 원본 CSV의 열 이름 (측정 칸 1개당 1줄)
 const std::vector<std::string> kRawHeader = {
     "scan_id", "timestamp", "ros_stamp_ns", "session_id", "sample_index", "angle_deg", "distance_mm",
     "valid", "failure_reason", "echo_us", "minimum_distance_m", "risk_level", "approach_status",
     "connection_status"};
+// 요약 CSV의 열 이름 (스캔 1회당 1줄 + 데이터 끊김 기록)
 const std::vector<std::string> kSummaryHeader = {
     "scan_id", "timestamp", "ros_stamp_ns", "session_id", "mcu_scan_id", "complete", "sample_count",
     "valid_count", "minimum_distance_m", "minimum_angle_deg", "risk_level", "raw_risk_level",
     "approach_status", "approach_angle_deg", "approach_change_m", "approach_consecutive_scans",
     "history_scans", "connection_status", "event"};
 
+// ROS 시각 -> 나노초 정수
 int64_t to_ns(const builtin_interfaces::msg::Time &t) {
   return static_cast<int64_t>(t.sec) * 1000000000LL + t.nanosec;
 }
 
+// 나노초 시각 -> "2026-12-01T12:00:00.123Z" 같은 사람이 읽는 시각 (UTC)
 std::string iso_utc(int64_t ns) {
   const std::time_t sec = static_cast<std::time_t>(ns / 1000000000LL);
   std::tm tm{};
@@ -61,12 +71,14 @@ std::string iso_utc(int64_t ns) {
   return out;
 }
 
+// 숫자를 소수점 digits 자리 글자로
 std::string fixed(double v, int digits) {
   char buf[32];
   std::snprintf(buf, sizeof(buf), "%.*f", digits, v);
   return buf;
 }
 
+// "a,b,c" 를 구분자로 잘라 목록으로 (빈 칸도 유지)
 std::vector<std::string> split(const std::string &s, char sep) {
   std::vector<std::string> out;
   std::string item;
@@ -76,6 +88,7 @@ std::vector<std::string> split(const std::string &s, char sep) {
   return out;
 }
 
+// 부가 정보가 없을 때, 거리값 모양(NaN/무한대/범위 밖)만 보고 실패 이유를 추정
 std::string derived_failure(float r, double range_min, double range_max) {
   if (is_valid_range(r, range_min, range_max)) return "";
   if (std::isnan(r)) return "invalid";
@@ -83,6 +96,7 @@ std::string derived_failure(float r, double range_min, double range_max) {
   return r < range_min ? "too_near" : "too_far";
 }
 
+// /radar/scan_info 로 받은 부가 정보 (이름 -> 값)
 struct ScanInfo {
   std::map<std::string, std::string> values;
   std::string get(const std::string &key) const {
@@ -91,6 +105,7 @@ struct ScanInfo {
   }
 };
 
+// 부가 정보가 아직 도착하지 않아 CSV 기록을 잠시 미뤄 둔 스캔
 struct PendingRecord {
   int64_t stamp_ns;
   rclcpp::Time received;
@@ -102,6 +117,7 @@ struct PendingRecord {
 
 class ObstacleMonitor : public rclcpp::Node {
 public:
+  // 노드 시작: 파라미터 읽기 -> 잘못된 설정 확인 -> CSV 파일 생성 -> 토픽 발행/구독 등록 -> 0.2초 타이머 시작
   ObstacleMonitor() : Node("obstacle_monitor") {
     AnalysisParams p;
     p.danger_distance_m = declare_parameter("danger_distance_m", p.danger_distance_m);
@@ -113,6 +129,7 @@ public:
     p.history_size = static_cast<std::size_t>(declare_parameter("history_size", 10));
     scan_timeout_s_ = declare_parameter("scan_timeout_s", 3.5);
     p.max_scan_gap_s = scan_timeout_s_;
+    // 경고 거리가 위험 거리보다 작거나 같은 등 말이 안 되는 설정이면 시작하지 않음
     if (p.warning_distance_m <= p.danger_distance_m || p.approach_consecutive < 1 || p.history_size < 1) {
       throw std::invalid_argument("invalid thresholds: need warning > danger, consecutive >= 1, history >= 1");
     }
@@ -123,6 +140,7 @@ public:
     style_.danger_m = p.danger_distance_m;
     style_.warning_m = p.warning_distance_m;
 
+    // CSV 폴더: 비어 있으면 ~/radar_ros2_data, "~/" 로 시작하면 홈 폴더로 바꿈
     const bool csv_enabled = declare_parameter("csv_enabled", true);
     std::string dir = declare_parameter("csv_output_dir", std::string(""));
     if (dir.empty()) {
@@ -139,12 +157,14 @@ public:
       RCLCPP_INFO(get_logger(), "CSV logging to %s and %s", raw_csv_->path().c_str(), summary_csv_->path().c_str());
     }
 
+    // 발행할 토픽들 (모두 Reliable: 경고는 놓치면 안 되므로)
     markers_pub_ = create_publisher<visualization_msgs::msg::MarkerArray>("/radar/markers", rclcpp::QoS(10));
     risk_pub_ = create_publisher<std_msgs::msg::String>("/radar/risk_level", rclcpp::QoS(10));
     approach_pub_ = create_publisher<std_msgs::msg::String>("/radar/approach_status", rclcpp::QoS(10));
     min_pub_ = create_publisher<std_msgs::msg::Float32>("/radar/min_distance", rclcpp::QoS(10));
     alert_pub_ = create_publisher<DiagnosticArray>("/radar/obstacle_alert", rclcpp::QoS(10));
 
+    // 구독할 토픽들. /scan 은 센서용 Best Effort, 연결 상태는 늦게 접속해도 마지막 값을 받는 transient_local
     scan_sub_ = create_subscription<LaserScan>("/scan", rclcpp::SensorDataQoS(),
                                                [this](LaserScan::ConstSharedPtr msg) { on_scan(*msg); });
     info_sub_ = create_subscription<DiagnosticArray>("/radar/scan_info", rclcpp::QoS(50).reliable(),
@@ -152,8 +172,10 @@ public:
     conn_sub_ = create_subscription<std_msgs::msg::String>(
         "/radar/connection_status", rclcpp::QoS(1).reliable().transient_local(),
         [this](std_msgs::msg::String::ConstSharedPtr msg) { on_connection(msg->data); });
+    // 0.2초마다: 미뤄 둔 CSV 기록 처리 + 데이터 끊김(3.5초) 검사
     timer_ = create_wall_timer(std::chrono::milliseconds(200), [this] { on_timer(); });
 
+    // 첫 데이터가 오기 전까지는 "데이터 없음" 화면을 보여 줌
     publish_expired("waiting for /scan");
     RCLCPP_INFO(get_logger(), "Thresholds: DANGER <= %.2f m, WARNING <= %.2f m, hysteresis %.2f m; approach: "
                 "%d decreases >= %.2f m; history %zu scans; timeout %.1f s",
@@ -161,6 +183,7 @@ public:
                 p.approach_min_decrease_m, p.history_size, scan_timeout_s_);
   }
 
+  // 종료할 때: 미뤄 둔 기록까지 모두 CSV에 씀
   ~ObstacleMonitor() override {
     flush_pending(true);
     if (raw_csv_) raw_csv_->flush();
@@ -168,6 +191,7 @@ public:
   }
 
 private:
+  // /scan 을 받을 때마다: 분석 -> 상태 변화 로그 -> 마커·경고 발행 -> CSV 기록(부가 정보와 짝지어서)
   void on_scan(const LaserScan &msg) {
     if (msg.header.frame_id != style_.frame_id) {
       RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000, "/scan frame '%s' != expected '%s'",
@@ -186,6 +210,7 @@ private:
       style_.fov_max_rad = msg.angle_min + msg.angle_increment * static_cast<double>(scan.ranges.size() - 1);
     }
 
+    // ROS 메시지를 분석기 입력으로 옮긴 뒤 분석 실행
     const AnalysisResult result = analyzer_->update(scan);
     last_scan_time_ = now();
     expired_ = false;
@@ -194,6 +219,7 @@ private:
     }
     log_transitions(result);
 
+    // 수신 노드는 /scan 과 /radar/scan_info 를 같은 시각으로 보내므로, 시각으로 둘을 짝지음
     const int64_t stamp_ns = to_ns(msg.header.stamp);
     StatusInfo status{connection_, ""};
     auto info_it = infos_.find(stamp_ns);
@@ -201,6 +227,7 @@ private:
     markers_pub_->publish(build_scan_markers(result, scan, analyzer_->history(), style_, status, msg.header.stamp));
     publish_alerts(result, status.scan_id, msg.header.stamp);
 
+    // 부가 정보가 이미 와 있으면 바로 CSV에 쓰고, 아니면 잠시 보관 (최대 1초 기다림)
     PendingRecord rec{stamp_ns, now(), std::move(scan), result, connection_};
     if (info_it != infos_.end()) {
       write_records(rec, &info_it->second);
@@ -210,6 +237,7 @@ private:
     }
   }
 
+  // /radar/scan_info 를 받으면: 기다리던 스캔이 있으면 짝지어 CSV에 쓰고, 없으면 보관 (최대 64개)
   void on_info(const DiagnosticArray &msg) {
     if (msg.status.empty()) return;
     ScanInfo info;
@@ -226,6 +254,7 @@ private:
     while (infos_.size() > 64) infos_.erase(infos_.begin());
   }
 
+  // 수신 노드의 연결 상태가 바뀌었을 때. CONNECTED 가 아니면 화면을 비우고 UNKNOWN으로
   void on_connection(const std::string &state) {
     if (state == connection_) return;
     RCLCPP_INFO(get_logger(), "Receiver connection: %s -> %s", connection_.c_str(), state.c_str());
@@ -235,6 +264,7 @@ private:
     }
   }
 
+  // 0.2초마다 실행: 1초 넘게 짝을 못 찾은 기록은 그냥 쓰고, 마지막 /scan 이 3.5초 넘게 지났으면 만료 처리
   void on_timer() {
     flush_pending(false);
     if (!expired_ && last_scan_time_ && (now() - *last_scan_time_).seconds() > scan_timeout_s_) {
@@ -242,6 +272,8 @@ private:
     }
   }
 
+  // 데이터 만료 처리: 분석 초기화, "NO DATA" 화면, UNKNOWN 경고 발행, 요약 CSV에 data_expired 줄 기록
+  // (오래된 화면을 보고 "지금도 안전하다"고 오해하지 않게 하기 위함)
   void expire(const std::string &reason) {
     if (expired_) return;
     expired_ = true;
@@ -258,10 +290,12 @@ private:
     }
   }
 
+  // 데이터 없음 화면 발행
   void publish_expired(const std::string &reason) {
     markers_pub_->publish(build_expired_markers(style_, reason, now()));
   }
 
+  // 위험도·접근 상태가 "바뀔 때만" 로그를 남김 (매 스캔마다 남기면 로그가 너무 많아짐)
   void log_transitions(const AnalysisResult &r) {
     if (r.risk != last_risk_) {
       RCLCPP_INFO(get_logger(), "Risk %s -> %s (min %s m)", to_string(last_risk_), to_string(r.risk),
@@ -280,6 +314,7 @@ private:
     }
   }
 
+  // 경고 토픽 4종 발행: 위험도 글자, 접근 상태 글자, 최소 거리 숫자, 그리고 모든 정보를 담은 진단 메시지
   void publish_alerts(const AnalysisResult &r, const std::string &scan_id, const builtin_interfaces::msg::Time &stamp) {
     std_msgs::msg::String s;
     s.data = to_string(r.risk);
@@ -296,6 +331,7 @@ private:
     DiagnosticStatus st;
     st.name = "radar/obstacle";
     st.hardware_id = "uno-q-hc-sr04";
+    // 진단 단계: UNKNOWN -> STALE, DANGER -> ERROR, WARNING 또는 접근 중 -> WARN, 그 외 -> OK
     if (r.risk == RiskLevel::kUnknown) {
       st.level = DiagnosticStatus::STALE;
     } else if (r.risk == RiskLevel::kDanger) {
@@ -327,14 +363,16 @@ private:
     alert_pub_->publish(arr);
   }
 
+  // 미뤄 둔 기록 처리. all=true 면 전부, 아니면 1초 넘게 기다린 것만
   void flush_pending(bool all) {
     const rclcpp::Time t = now();
     while (!pending_.empty() && (all || (t - pending_.front().received).seconds() > 1.0)) {
-      write_records(pending_.front(), nullptr);  // metadata never arrived: derive what we can
+      write_records(pending_.front(), nullptr);  // 부가 정보가 끝내 안 옴: 거리값만으로 알 수 있는 만큼 기록
       pending_.erase(pending_.begin());
     }
   }
 
+  // CSV 기록: 원본 파일에는 칸마다 1줄(11줄), 요약 파일에는 스캔당 1줄
   void write_records(const PendingRecord &rec, const ScanInfo *info) {
     if (!raw_csv_ || !summary_csv_) return;
     const auto &r = rec.result;
@@ -342,7 +380,7 @@ private:
     const std::string session = info ? info->get("session_id") : "";
     const std::string ts = iso_utc(rec.stamp_ns);
     const std::string ns = std::to_string(rec.stamp_ns);
-    const std::string min_d = r.min_distance_m ? fixed(*r.min_distance_m, 3) : "";  // never 0 for invalid
+    const std::string min_d = r.min_distance_m ? fixed(*r.min_distance_m, 3) : "";  // 무효면 0이 아니라 빈 칸
     const auto reasons = info ? split(info->get("failure_reasons"), ',') : std::vector<std::string>{};
     const auto echo = info ? split(info->get("echo_us"), ',') : std::vector<std::string>{};
     for (std::size_t i = 0; i < rec.scan.ranges.size(); ++i) {
@@ -368,6 +406,7 @@ private:
                              r.reset_reason.empty() ? (info ? "" : "metadata_missing") : "reset: " + r.reset_reason});
   }
 
+  // --- 노드가 기억하는 상태 ---
   std::unique_ptr<ObstacleAnalyzer> analyzer_;
   MarkerStyle style_;
   double scan_timeout_s_ = 3.5;
@@ -375,11 +414,11 @@ private:
   std::unique_ptr<AsyncCsvWriter> summary_csv_;
   std::string connection_ = "UNKNOWN";
   std::optional<rclcpp::Time> last_scan_time_;
-  bool expired_ = true;
+  bool expired_ = true;  // 지금 "데이터 없음" 상태인지 (시작할 때는 데이터가 없으므로 true)
   RiskLevel last_risk_ = RiskLevel::kUnknown;
   ApproachStatus last_approach_ = ApproachStatus::kUnknown;
-  std::map<int64_t, ScanInfo> infos_;
-  std::vector<PendingRecord> pending_;
+  std::map<int64_t, ScanInfo> infos_;    // 짝이 될 /scan 을 기다리는 부가 정보 (시각 -> 정보)
+  std::vector<PendingRecord> pending_;   // 짝이 될 부가 정보를 기다리는 스캔
 
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr markers_pub_;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr risk_pub_;
@@ -394,6 +433,7 @@ private:
 
 }  // namespace radar_ros2_pc
 
+// 프로그램 시작점: ROS 2를 켜고 노드를 실행. 설정 오류 등으로 실패하면 이유를 출력하고 종료 코드 1
 int main(int argc, char **argv) {
   rclcpp::init(argc, argv);
   int code = 0;

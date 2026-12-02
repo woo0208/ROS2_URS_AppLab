@@ -1,4 +1,4 @@
-// 22 + visualization: risk colors, fading history, nearest point, expiration markers.
+// 22번 + 화면 표시: 위험도 색, 옅어지는 기록, 최근접 점, 데이터 만료 마커.
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -37,12 +37,12 @@ TEST(Markers, RiskColors) {
   auto y = risk_color(RiskLevel::kWarning);
   auto r = risk_color(RiskLevel::kDanger);
   auto u = risk_color(RiskLevel::kUnknown);
-  EXPECT_GT(g.g, g.r);           // green
-  EXPECT_GT(y.r, 0.9f);          // yellow
+  EXPECT_GT(g.g, g.r);           // 초록
+  EXPECT_GT(y.r, 0.9f);          // 노랑
   EXPECT_GT(y.g, 0.7f);
-  EXPECT_GT(r.r, 0.9f);          // red
+  EXPECT_GT(r.r, 0.9f);          // 빨강
   EXPECT_LT(r.g, 0.2f);
-  EXPECT_FLOAT_EQ(u.r, u.g);     // gray
+  EXPECT_FLOAT_EQ(u.r, u.g);     // 회색
   EXPECT_FLOAT_EQ(u.g, u.b);
 }
 
@@ -51,7 +51,7 @@ TEST(Markers, ScanMarkersContent) {
   ScanInput s;
   AnalysisResult res;
   for (int k = 0; k < 12; ++k) {
-    s = scan_with_front(k * 1.3, 1.5f - 0.1f * k);  // ends at 0.40 m
+    s = scan_with_front(k * 1.3, 1.5f - 0.1f * k);  // 마지막엔 0.40 m
     res = a.update(s);
   }
   MarkerStyle style;
@@ -62,10 +62,10 @@ TEST(Markers, ScanMarkersContent) {
   for (const auto &m : arr.markers) EXPECT_EQ(m.header.frame_id, "radar_link");
   const Marker *current = find(arr, ns::kCurrent);
   ASSERT_NE(current, nullptr);
-  EXPECT_EQ(current->points.size(), 10u);  // 11 slots, one invalid
-  EXPECT_EQ(current->lifetime.sec, 3);     // expires in RViz if not refreshed
+  EXPECT_EQ(current->points.size(), 10u);  // 11칸 중 1칸 무효
+  EXPECT_EQ(current->lifetime.sec, 3);     // 갱신이 없으면 RViz에서 3초 뒤 사라짐
 
-  // History: ages 1..9 drawn (10 cycles incl. current), older slots deleted.
+  // 기록: 이전 1~9번째 스캔을 그림 (현재 포함 10회), 그보다 오래된 번호는 삭제
   int drawn = 0;
   float prev_alpha = 2.0f;
   for (int age = 1; age < 16; ++age) {
@@ -73,7 +73,7 @@ TEST(Markers, ScanMarkersContent) {
     ASSERT_NE(h, nullptr);
     if (h->action == Marker::ADD) {
       ++drawn;
-      EXPECT_LT(h->color.a, prev_alpha);  // older -> fainter
+      EXPECT_LT(h->color.a, prev_alpha);  // 오래될수록 더 옅게
       prev_alpha = h->color.a;
     }
   }
@@ -82,8 +82,8 @@ TEST(Markers, ScanMarkersContent) {
   const Marker *nearest = find(arr, ns::kNearest);
   ASSERT_NE(nearest, nullptr);
   EXPECT_EQ(nearest->action, Marker::ADD);
-  EXPECT_NEAR(nearest->pose.position.y, 0.0, 1e-6);  // straight ahead
-  EXPECT_GT(nearest->color.r, 0.9f);                  // 0.5 m and below -> red
+  EXPECT_NEAR(nearest->pose.position.y, 0.0, 1e-6);  // 정면
+  EXPECT_GT(nearest->color.r, 0.9f);                  // 0.5 m 이하 -> 빨강
 
   const Marker *arrow = find(arr, ns::kApproach);
   ASSERT_NE(arrow, nullptr);
@@ -107,7 +107,7 @@ TEST(Markers, NoValidSampleDeletesPointsAndNearest) {
   EXPECT_NE(find(arr, ns::kStatus)->text.find("UNKNOWN"), std::string::npos);
 }
 
-// 22. Marker expiration on data loss.
+// 22번. 데이터가 끊기면 마커 만료
 TEST(Markers, ExpiredMarkersClearEverything) {
   auto arr = build_expired_markers(MarkerStyle{}, "no /scan for 3.5 s", builtin_interfaces::msg::Time());
   ASSERT_FALSE(arr.markers.empty());
@@ -115,7 +115,7 @@ TEST(Markers, ExpiredMarkersClearEverything) {
   const Marker *text = find(arr, ns::kStatus);
   ASSERT_NE(text, nullptr);
   EXPECT_NE(text->text.find("NO DATA"), std::string::npos);
-  EXPECT_FLOAT_EQ(text->color.r, text->color.g);  // gray
+  EXPECT_FLOAT_EQ(text->color.r, text->color.g);  // 회색
   for (const auto &m : arr.markers) {
     if (m.action == Marker::DELETEALL) continue;
     EXPECT_TRUE(m.ns == ns::kZones || m.ns == ns::kStatus) << m.ns;

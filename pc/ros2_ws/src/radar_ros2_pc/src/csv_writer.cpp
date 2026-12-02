@@ -12,6 +12,7 @@
 
 namespace radar_ros2_pc {
 
+// 쉼표·따옴표·줄바꿈이 있으면 전체를 따옴표로 감싸고, 안쪽 따옴표는 두 번 씀 (표준 CSV 규칙)
 std::string csv_escape(const std::string &field) {
   if (field.find_first_of(",\"\r\n") == std::string::npos) return field;
   std::string out = "\"";
@@ -47,6 +48,7 @@ std::string create_unique_csv(const std::string &directory, const std::string &s
   if (ec) {
     throw std::runtime_error("cannot create CSV directory '" + directory + "': " + ec.message());
   }
+  // O_EXCL: 같은 이름 파일이 이미 있으면 만들기 실패 -> 다음 번호(_1, _2 ...)로 다시 시도. 덮어쓰기 불가능
   for (int n = 0; n < 1000; ++n) {
     std::string name = stem + "_" + run_tag + (n ? "_" + std::to_string(n) : "") + ".csv";
     const std::string path = (std::filesystem::path(directory) / name).string();
@@ -65,11 +67,12 @@ std::string create_unique_csv(const std::string &directory, const std::string &s
 AsyncCsvWriter::AsyncCsvWriter(const std::string &path, const std::vector<std::string> &header,
                                std::size_t max_queued_rows)
     : path_(path), max_queued_rows_(max_queued_rows) {
-  // Append mode: even if the caller passes an existing file, nothing is truncated.
+  // 이어쓰기 모드로 엶: 혹시 기존 파일이 넘어와도 내용이 지워지지 않음
   file_ = std::fopen(path.c_str(), "a");
   if (!file_) {
     throw std::runtime_error("cannot open CSV '" + path + "': " + std::strerror(errno));
   }
+  // 빈 파일이면 첫 줄에 열 이름(헤더)을 씀
   if (std::ftell(file_) == 0) {
     const std::string line = csv_join(header) + "\n";
     std::fwrite(line.data(), 1, line.size(), file_);
@@ -78,6 +81,7 @@ AsyncCsvWriter::AsyncCsvWriter(const std::string &path, const std::vector<std::s
   thread_ = std::thread(&AsyncCsvWriter::run, this);
 }
 
+// 종료할 때: 남은 줄을 모두 쓴 뒤 스레드를 멈추고 파일을 닫음
 AsyncCsvWriter::~AsyncCsvWriter() {
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -118,6 +122,8 @@ std::size_t AsyncCsvWriter::rows_dropped() const {
   return rows_dropped_;
 }
 
+// 백그라운드 스레드: 대기열에 줄이 생기면 한꺼번에 꺼내서 파일에 씀
+// (파일에 쓰는 동안에는 잠금을 풀어서, 그 사이에도 새 줄을 대기열에 넣을 수 있음)
 void AsyncCsvWriter::run() {
   std::unique_lock<std::mutex> lock(mutex_);
   while (true) {
@@ -130,7 +136,7 @@ void AsyncCsvWriter::run() {
     for (const auto &line : batch) {
       std::fwrite(line.data(), 1, line.size(), file_);
     }
-    std::fflush(file_);  // one flush per batch keeps data on disk if the process is killed
+    std::fflush(file_);  // 묶음마다 디스크에 확실히 저장 -> 프로그램이 갑자기 꺼져도 데이터가 남음
     lock.lock();
     rows_written_ += batch.size();
     busy_ = false;

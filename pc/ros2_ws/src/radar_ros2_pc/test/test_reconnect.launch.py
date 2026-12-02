@@ -1,5 +1,5 @@
-"""Integration test: communication disconnection (18), automatic reconnection (19) and marker
-expiration on data loss (22) through the real receiver and monitor nodes."""
+"""통합 시험: 실제 수신·분석 노드로 통신 끊김(18번), 자동 재연결(19번),
+데이터가 끊겼을 때 마커 만료(22번)를 확인합니다. 가상 보드를 일부러 껐다 켜서 시험합니다."""
 
 import csv
 import glob
@@ -44,7 +44,7 @@ class TestReconnect(unittest.TestCase):
     def test_disconnect_and_reconnect(self):
         rclpy.init()
         node = rclpy.create_node("reconnect_test_probe")
-        events = []  # (t, kind, value)
+        events = []  # (시각, 종류, 값) 기록
         t0 = time.monotonic()
 
         def on_conn(m):
@@ -69,7 +69,7 @@ class TestReconnect(unittest.TestCase):
         rclpy.shutdown()
 
         conn = [v for _, k, v in events if k == "conn"]
-        # CONNECTED -> (DISCONNECTED/CONNECTING ...) -> CONNECTED again
+        # 연결됨 -> (끊김/연결 중 ...) -> 다시 연결됨 순서로 바뀌어야 함
         first = conn.index("CONNECTED")
         self.assertIn("DISCONNECTED", conn[first:], conn)
         drop = first + conn[first:].index("DISCONNECTED")

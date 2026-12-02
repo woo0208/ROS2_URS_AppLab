@@ -1,5 +1,5 @@
-"""Integration test (Stage C): mock WebSocket source -> receiver -> /scan -> obstacle_monitor ->
-markers + alerts + CSV. Covers required tests 14, 21, 23, 24 and the receiver side of 5-8, 17."""
+"""통합 시험 (C단계): 가상 보드 -> 수신 노드 -> /scan -> 분석 노드 -> 마커 + 경고 + CSV 전체 흐름.
+필수 시험 14, 21, 23, 24번과 수신 쪽 5~8, 17번을 확인합니다."""
 
 import csv
 import glob
@@ -77,7 +77,7 @@ class TestPipeline(unittest.TestCase):
     def test_end_to_end(self):
         scans, markers, risks, approaches, alerts, conn, diags = self.collect(12.0)
 
-        # 23. publisher/subscriber integration: /scan arrives with the production geometry.
+        # 23. 발행/구독 통합: /scan 이 실제와 같은 각도 구성으로 도착하는지
         self.assertGreater(len(scans), 10, "no /scan received from receiver")
         s = scans[-1]
         self.assertEqual(s.header.frame_id, "radar_link")
@@ -86,18 +86,18 @@ class TestPipeline(unittest.TestCase):
         self.assertAlmostEqual(s.angle_increment, math.radians(15), places=4)
         self.assertIn("CONNECTED", conn)
 
-        # 24. mock visualization topic publication.
+        # 24. 화면 표시용 마커 토픽이 발행되는지
         self.assertGreater(len(markers), 5)
         namespaces = {m.ns for arr in markers for m in arr.markers}
         for ns in ("zones", "rays", "current_points", "history", "nearest", "status"):
             self.assertIn(ns, namespaces)
 
-        # 14. approaching target detected through the whole pipeline; risk escalates to DANGER.
+        # 14. 전체 흐름을 거쳐 접근이 감지되고, 위험도가 DANGER까지 올라가는지
         self.assertIn("APPROACHING", approaches)
         self.assertIn("DANGER", risks)
         self.assertTrue(any(st.values for a in alerts for st in a.status))
 
-        # Faults injected by the mock were rejected by the receiver (5, 7, 17) or accepted (6, 8).
+        # 가상 보드가 주입한 고장이 수신 노드에서 거부(5, 7, 17번)되거나 정상 처리(6, 8번)됐는지
         rejected = {}
         for d in diags:
             for st in d.status:
@@ -115,7 +115,7 @@ class TestCsvAfterShutdown(unittest.TestCase):
     def test_exit_codes(self, proc_info):
         launch_testing.asserts.assertExitCodes(proc_info, allowable_exit_codes=[0, -2, -15, 130, 143])
 
-    # 21. CSV output validation.
+    # 21. CSV 출력 확인
     def test_csv_files(self):
         raw_files = glob.glob(os.path.join(CSV_DIR, "radar_raw_*.csv"))
         summary_files = glob.glob(os.path.join(CSV_DIR, "radar_summary_*.csv"))
@@ -133,16 +133,16 @@ class TestCsvAfterShutdown(unittest.TestCase):
         self.assertEqual(len(raw) % 11, 0)
         self.assertEqual(len(raw), 11 * len([r for r in summary if r["event"] != "data_expired" and
                                              not r["event"].startswith("data_expired")]))
-        # raw and summary refer to the same scans
+        # 원본과 요약 파일이 같은 스캔들을 가리키는지
         self.assertEqual({r["scan_id"] for r in raw if r["scan_id"]}, {r["scan_id"] for r in scan_rows})
         for r in raw:
             if r["valid"] == "1":
                 self.assertTrue(20 <= int(r["distance_mm"]) <= 2000)
                 self.assertEqual(r["failure_reason"], "")
             else:
-                self.assertEqual(r["distance_mm"], "")  # invalid is never written as 0
+                self.assertEqual(r["distance_mm"], "")  # 무효 거리는 절대 0이 아니라 빈 칸
                 self.assertNotEqual(r["failure_reason"], "")
-        self.assertIn("missing", {r["failure_reason"] for r in raw})       # incomplete scans logged
+        self.assertIn("missing", {r["failure_reason"] for r in raw})       # 불완전 스캔도 기록됐는지
         self.assertTrue(any(r["approach_status"] == "APPROACHING" for r in summary))
         for r in scan_rows:
             if r["valid_count"] == "0":

@@ -1,4 +1,4 @@
-// 21 (unit part). CSV header, escaping, non-destructive file naming and async writing.
+// 21번 (단위 시험 부분). CSV 헤더, 따옴표 처리, 덮어쓰지 않는 파일 이름, 백그라운드 쓰기를 확인.
 #include <gtest/gtest.h>
 
 #include <unistd.h>
@@ -45,7 +45,7 @@ TEST(Csv, HeaderRowsAndEmptyInvalidDistance) {
   {
     AsyncCsvWriter w(path, {"scan_id", "minimum_distance_m", "risk_level"});
     EXPECT_TRUE(w.write_row({"1", "0.512", "WARNING"}));
-    EXPECT_TRUE(w.write_row({"2", "", "UNKNOWN"}));  // invalid minimum distance stays empty, not 0
+    EXPECT_TRUE(w.write_row({"2", "", "UNKNOWN"}));  // 무효 최소 거리는 0이 아니라 빈 칸
     w.flush();
     EXPECT_EQ(w.rows_written(), 2u);
   }
@@ -70,7 +70,7 @@ TEST(Csv, RepeatedRunsNeverOverwrite) {
   EXPECT_NE(b, c);
   EXPECT_EQ(fs::path(b).filename().string(), "radar_raw_SAME_1.csv");
   EXPECT_EQ(fs::path(c).filename().string(), "radar_raw_SAME_2.csv");
-  // Reopening an existing file appends and does not repeat the header.
+  // 기존 파일을 다시 열면 이어서 쓰고, 헤더를 또 쓰지 않아야 함
   {
     AsyncCsvWriter w(a, {"h"});
     w.write_row({"second-run"});

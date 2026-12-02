@@ -7,6 +7,7 @@ namespace radar_ros2_pc {
 namespace {
 constexpr float kNaN = std::numeric_limits<float>::quiet_NaN();
 
+// 위험도의 "높고 낮음"을 숫자로: SAFE 0 < WARNING 1 < DANGER 2, UNKNOWN은 -1
 int severity(RiskLevel level) {
   switch (level) {
     case RiskLevel::kSafe: return 0;
@@ -44,8 +45,10 @@ RiskLevel classify_distance(double distance_m, double danger_m, double warning_m
   return RiskLevel::kSafe;
 }
 
+// 분석기를 만들 때 기준값(params)을 받아 둡니다.
 ObstacleAnalyzer::ObstacleAnalyzer(AnalysisParams params) : params_(params) {}
 
+// 모든 판단 기록을 지우고 처음 상태로 되돌립니다. 이유는 다음 결과에 함께 실어 보냅니다.
 void ObstacleAnalyzer::reset(const std::string &reason) {
   risk_ = RiskLevel::kUnknown;
   history_.clear();
@@ -58,28 +61,31 @@ void ObstacleAnalyzer::reset(const std::string &reason) {
   last_reset_reason_ = reason;
 }
 
+// 이번 스캔의 칸 수·시작 각·간격이 이전과 같은지 (다르면 방향별 비교가 의미 없음)
 bool ObstacleAnalyzer::geometry_matches(const ScanInput &scan) const {
   return have_geometry_ && scan.ranges.size() == count_ &&
          std::fabs(scan.angle_min - angle_min_) < 1e-4 &&
          std::fabs(scan.angle_increment - angle_increment_) < 1e-4;
 }
 
+// 히스테리시스: 위험도가 올라갈 때는 즉시, 내려갈 때는 경계보다 0.05 m 더 멀어져야 내려감
 RiskLevel ObstacleAnalyzer::apply_hysteresis(std::optional<double> min_distance) {
   if (!min_distance) {
     return RiskLevel::kUnknown;
   }
   const RiskLevel raw = classify_distance(*min_distance, params_.danger_distance_m, params_.warning_distance_m);
   if (risk_ == RiskLevel::kUnknown || severity(raw) >= severity(risk_)) {
-    return raw;  // escalation (or first valid reading) is immediate
+    return raw;  // 위험도가 올라가는 경우(또는 첫 측정)는 바로 반영
   }
-  // De-escalation needs the distance to clear the boundary by hysteresis_m.
+  // 내려가는 경우: 경계값에 hysteresis_m 을 더한 기준으로 다시 판정해서, 그래도 낮으면 그때 내림
   const RiskLevel relaxed = classify_distance(*min_distance, params_.danger_distance_m + params_.hysteresis_m,
                                               params_.warning_distance_m + params_.hysteresis_m);
   return severity(relaxed) < severity(risk_) ? relaxed : risk_;
 }
 
+// 스캔 1회를 분석하는 핵심 함수: 위험도 -> 접근 감지 -> 기록 저장 순서로 진행
 AnalysisResult ObstacleAnalyzer::update(const ScanInput &scan) {
-  // Communication gaps, clock jumps and geometry changes invalidate scan-to-scan comparisons.
+  // 통신 공백, 시각이 거꾸로 감, 각도 구성 변경이 있으면 이전 스캔과 비교할 수 없으므로 먼저 초기화
   if (have_geometry_) {
     const double gap = scan.stamp_s - last_stamp_s_;
     if (gap > params_.max_scan_gap_s) {
@@ -106,6 +112,7 @@ AnalysisResult ObstacleAnalyzer::update(const ScanInput &scan) {
   pending_reset_reason_.clear();
   result.sample_count = static_cast<int>(scan.ranges.size());
 
+  // 1단계: 유효한 칸만 골라 최소 거리와 그 방향을 찾고, 기록용 점도 모음
   HistoryScan entry{scan.stamp_s, {}};
   for (std::size_t i = 0; i < scan.ranges.size(); ++i) {
     const float r = scan.ranges[i];
@@ -120,6 +127,7 @@ AnalysisResult ObstacleAnalyzer::update(const ScanInput &scan) {
     }
   }
 
+  // 2단계: 위험도 판정 (단순 판정 값과 히스테리시스 적용 값을 둘 다 남김)
   result.raw_risk = result.min_distance_m
                         ? classify_distance(*result.min_distance_m, params_.danger_distance_m,
                                             params_.warning_distance_m)
@@ -127,7 +135,7 @@ AnalysisResult ObstacleAnalyzer::update(const ScanInput &scan) {
   risk_ = apply_hysteresis(result.min_distance_m);
   result.risk = risk_;
 
-  // Approach: compare each direction with the same direction in the previous scan.
+  // 3단계: 접근 감지. 방향마다 이전 스캔의 "같은 방향" 거리와 비교
   ++scans_since_reset_;
   for (std::size_t i = 0; i < count_; ++i) {
     const float cur = scan.ranges[i];
@@ -140,13 +148,14 @@ AnalysisResult ObstacleAnalyzer::update(const ScanInput &scan) {
         if (streak_[i] == 0) streak_start_[i] = prev;
         ++streak_[i];
       } else {
-        streak_[i] = 0;  // stationary, receding, below threshold or an implausible jump
+        streak_[i] = 0;  // 그대로이거나, 멀어지거나, 너무 조금 줄었거나, 비현실적으로 크게 줄면 연속 횟수 초기화
       }
     } else {
-      streak_[i] = 0;  // invalid samples never count as a decrease and break the run
+      streak_[i] = 0;  // 무효 칸은 "감소"로 치지 않고 연속 기록도 끊음
     }
     previous_range_[i] = cur_valid ? cur : kNaN;
 
+    // 연속 감소 횟수가 기준(2회) 이상이면 접근 근거로 채택. 여러 방향이면 가장 많이 줄어든 방향을 고름
     if (streak_[i] >= params_.approach_consecutive) {
       const double change = static_cast<double>(cur) - streak_start_[i];
       if (!result.approach_evidence || change < result.approach_evidence->change_m) {
@@ -160,11 +169,12 @@ AnalysisResult ObstacleAnalyzer::update(const ScanInput &scan) {
     result.approach = ApproachStatus::kApproaching;
   } else if (scans_since_reset_ < static_cast<std::size_t>(params_.approach_consecutive) + 1 ||
              result.compared_directions == 0) {
-    result.approach = ApproachStatus::kUnknown;  // not enough comparable history
+    result.approach = ApproachStatus::kUnknown;  // 비교할 이전 데이터가 아직 부족함
   } else {
     result.approach = ApproachStatus::kNotApproaching;
   }
 
+  // 4단계: 최근 10회 기록에 추가하고, 넘치면 가장 오래된 것부터 버림
   history_.push_back(std::move(entry));
   while (history_.size() > params_.history_size) {
     history_.pop_front();

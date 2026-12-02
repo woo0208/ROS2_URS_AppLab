@@ -1,8 +1,8 @@
-"""Assembles per-sample Bridge notifications from the MCU into complete scan messages.
+"""MCU가 한 칸씩 보내는 측정값을 모아 "스캔 1회분(11칸)" 메시지로 묶어 주는 부품.
 
-Thread-safe: samples arrive on the Bridge handler thread, timeouts are checked from the
-App loop. Every emitted scan always has exactly `count` slots; slots that never arrived are
-marked invalid with failure_reason "missing" and the scan is flagged complete=False.
+여러 스레드에서 동시에 써도 안전합니다 (측정값은 Bridge 스레드에서, 시간 초과 검사는 App 루프에서 옴).
+내보내는 스캔은 언제나 정확히 11칸이며, 끝내 도착하지 않은 칸은 실패 이유 "missing" 으로 채우고
+스캔 전체에 complete=False (불완전) 표시를 붙입니다.
 """
 
 import threading
@@ -12,6 +12,15 @@ import radar_protocol as rp
 
 
 class ScanAssembler:
+    """낱개 측정값 -> 11칸 스캔 조립기.
+
+    다음 상황을 스스로 처리합니다:
+    - 순서가 뒤바뀌어 도착: 칸 번호(index) 자리에 넣으므로 문제없음
+    - 같은 칸이 두 번 도착: 두 번째는 버림
+    - "스캔 끝" 신호 유실: 다음 스캔 번호가 오거나 3초가 지나면 불완전 스캔으로 내보냄
+    - MCU 재시작(번호가 1로 돌아감): 감지해서 기록하고, Linux 번호(scan_id)는 계속 증가시킴
+    """
+
     def __init__(self, geometry=None, session_id="", on_scan=None, partial_timeout_s=3.0,
                  clock=time.monotonic, wall_clock=time.time):
         self._lock = threading.Lock()
@@ -31,34 +40,37 @@ class ScanAssembler:
             "scans_complete": 0, "scans_incomplete": 0, "late_samples": 0, "mcu_restarts": 0,
         }
 
-    # -- configuration -----------------------------------------------------------------
+    # -- 설정 --------------------------------------------------------------------------
     def set_geometry(self, geometry):
+        """펌웨어가 알려 준 실제 스캔 설정(시작 각, 간격, 칸 수 등)으로 바꿉니다."""
         with self._lock:
             self._geometry.update({k: int(v) for k, v in geometry.items() if k in rp.DEFAULT_GEOMETRY})
 
     @property
     def geometry(self):
+        """현재 스캔 설정의 복사본."""
         with self._lock:
             return dict(self._geometry)
 
-    # -- input -------------------------------------------------------------------------
+    # -- 입력 --------------------------------------------------------------------------
     def add_sample(self, mcu_scan_id, index, angle_deg, distance_mm, status, echo_us, offset_ms):
-        """Handle one radar_sample notification. Returns the list of scans emitted."""
+        """측정 1칸(radar_sample)을 받아 처리합니다. 이 때문에 완성된 스캔이 있으면 목록으로 돌려줍니다."""
         out = []
         with self._lock:
             mcu_scan_id, index, angle_deg = int(mcu_scan_id), int(index), int(angle_deg)
             self.stats["samples"] += 1
             if self._mcu_scan_id is None and mcu_scan_id == self._last_emitted_mcu_id:
-                self.stats["late_samples"] += 1  # that scan was already flushed; drop the straggler
+                self.stats["late_samples"] += 1  # 이미 내보낸 스캔의 늦게 온 칸 -> 버림
                 return out
             previous = self._mcu_scan_id if self._mcu_scan_id is not None else self._last_emitted_mcu_id
             if self._mcu_scan_id is not None and mcu_scan_id != self._mcu_scan_id:
-                out.append(self._emit_locked(done_info=None))  # scan_done was lost
+                out.append(self._emit_locked(done_info=None))  # 새 스캔 번호가 왔다 = 이전 스캔의 끝 신호가 유실됨 -> 불완전으로 내보냄
             if previous is not None and mcu_scan_id < previous:
-                self.stats["mcu_restarts"] += 1  # MCU scan ids restart at 1 after a reset
+                self.stats["mcu_restarts"] += 1  # 번호가 줄었다 = MCU가 재시작해서 1부터 다시 셈
             if self._mcu_scan_id is None:
                 self._mcu_scan_id = mcu_scan_id
                 self._slots = {}
+            # 칸 번호가 범위 밖이면 버리고, 이미 받은 칸이면 중복으로 버리고, 아니면 해당 자리에 저장
             count = self._geometry["count"]
             if not 0 <= index < count:
                 self.stats["bad_index_samples"] += 1
@@ -81,6 +93,7 @@ class ScanAssembler:
         return out
 
     def scan_done(self, mcu_scan_id, sample_count, sweep_ms, period_ms):
+        """MCU의 "스캔 끝" 신호를 받으면, 지금 모으던 스캔을 완성해 내보냅니다."""
         out = []
         with self._lock:
             if self._mcu_scan_id is not None and int(mcu_scan_id) == self._mcu_scan_id:
@@ -91,7 +104,7 @@ class ScanAssembler:
         return out
 
     def check_timeout(self):
-        """Flush a partial scan if no sample arrived for partial_timeout_s."""
+        """3초(partial_timeout_s) 동안 새 칸이 안 오면, 모으던 스캔을 불완전 상태로 내보냅니다."""
         out = []
         with self._lock:
             if self._mcu_scan_id is not None and self._last_sample_at is not None and \
@@ -100,8 +113,13 @@ class ScanAssembler:
         self._dispatch(out)
         return out
 
-    # -- output ------------------------------------------------------------------------
+    # -- 출력 --------------------------------------------------------------------------
     def _emit_locked(self, done_info):
+        """모은 칸들로 11칸짜리 스캔 메시지를 만듭니다 (잠금을 잡은 상태에서 호출).
+
+        빈 칸은 "missing", 실패한 칸은 거리 None(0이 아님)으로 채웁니다.
+        "스캔 끝" 신호가 왔고 11칸이 모두 있을 때만 complete=True 입니다.
+        """
         g = self._geometry
         samples = []
         for i in range(g["count"]):
@@ -149,6 +167,7 @@ class ScanAssembler:
         return msg
 
     def _dispatch(self, scans):
+        """완성된 스캔들을 on_scan 함수로 넘깁니다 (잠금을 푼 뒤에 호출해 멈춤을 방지)."""
         if self._on_scan:
             for scan in scans:
                 self._on_scan(scan)

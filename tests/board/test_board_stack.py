@@ -1,6 +1,6 @@
-"""Board-side tests: ScanAssembler and StreamServer without the MCU.
+"""보드 쪽 시험: MCU 없이 ScanAssembler(스캔 조립)와 StreamServer(WebSocket 서버)를 시험합니다.
 
-Run inside the App Lab runtime image (same Python and websockets as the App):
+앱과 같은 Python·websockets 버전을 쓰도록 App Lab 실행 환경 안에서 실행:
   bash scripts/test_board.sh
 """
 
@@ -24,7 +24,7 @@ def feed_scan(asm, mcu_id, distances, statuses=None, order=None, done=True):
     statuses = statuses or [0] * len(distances)
     order = order or range(len(distances))
     for i in order:
-        asm.add_sample(mcu_id, i, -75 + 15 * i, distances[i], statuses[i], distances[i] * 2000 // 343, i * 86)
+        asm.add_sample(mcu_id, i, -75 + 15 * i, distances[i], statuses[i], distances[i] * 2000 // 343, i * 86)  # 가짜 측정 1칸
     if done:
         asm.scan_done(mcu_id, len(distances), 1330, 1400)
 
@@ -150,7 +150,7 @@ class StreamServerTest(unittest.TestCase):
     def test_hello_latest_scan_and_live_scan(self):
         from websockets.asyncio.client import connect
         asm = ScanAssembler(session_id="s", on_scan=self.server.publish)
-        feed_scan(asm, 1, [500] * 11)  # published before the client connects -> replayed once
+        feed_scan(asm, 1, [500] * 11)  # PC 접속 전에 보낸 스캔 -> 접속하면 한 번 다시 보내 줘야 함
 
         async def client():
             async with connect(f"ws://127.0.0.1:{self.port}/radar") as ws:
@@ -174,12 +174,12 @@ class StreamServerTest(unittest.TestCase):
 
     def test_publish_without_clients_and_slow_client_bounded(self):
         for i in range(100):
-            self.server.publish({"type": "heartbeat", "n": i})  # no clients: must not grow anything
+            self.server.publish({"type": "heartbeat", "n": i})  # 접속자가 없으면 아무것도 쌓이면 안 됨 (메모리 증가 방지)
         from websockets.asyncio.client import connect
 
         async def client():
             async with connect(f"ws://127.0.0.1:{self.port}/") as ws:
-                await asyncio.wait_for(ws.recv(), 3)  # hello
+                await asyncio.wait_for(ws.recv(), 3)  # 첫 메시지 hello
                 for i in range(200):
                     self.server.publish({"type": "heartbeat", "n": i})
                 await asyncio.sleep(0.5)

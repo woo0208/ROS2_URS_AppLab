@@ -1,4 +1,4 @@
-"""Schema validation tests (required mock tests 1-8 and 17) plus board/mock schema parity."""
+"""메시지 검사 시험 (필수 가상 시험 1~8번, 17번) + 실제 보드 메시지와 가상 보드 메시지의 항목이 같은지 확인."""
 
 import copy
 import json
@@ -22,7 +22,7 @@ def msg(k=1, scenario="normal", **kw):
     return ms.build_scan_message(k, ms.SCENARIOS[scenario](k), **kw)
 
 
-# --- 1. normal 11-sample scan ---------------------------------------------------------
+# --- 1. 정상 11칸 스캔 ---------------------------------------------------------
 def test_normal_scan_accepted():
     out = ScanValidator().validate(msg())
     assert len(out["ranges"]) == 11
@@ -34,7 +34,7 @@ def test_normal_scan_accepted():
     assert out["scan_time_s"] == pytest.approx(1.3)
 
 
-# --- 2. all valid ------------------------------------------------------------------------
+# --- 2. 모든 칸 유효 ------------------------------------------------------------------------
 def test_all_valid():
     out = ScanValidator().validate(msg(scenario="all_valid"))
     assert out["valid_count"] == 11
@@ -42,7 +42,7 @@ def test_all_valid():
     assert all(r == "" for r in out["failure_reasons"])
 
 
-# --- 3. some invalid -----------------------------------------------------------------------
+# --- 3. 일부 칸 무효 -----------------------------------------------------------------------
 def test_some_invalid_rep117_encoding():
     out = ScanValidator().validate(msg(scenario="some_invalid"))
     assert out["valid_count"] == 8
@@ -52,7 +52,7 @@ def test_some_invalid_rep117_encoding():
     assert out["distances_mm"][3] is None
 
 
-# --- 4. all invalid -------------------------------------------------------------------------
+# --- 4. 모든 칸 무효 -------------------------------------------------------------------------
 def test_all_invalid_never_zero():
     out = ScanValidator().validate(msg(scenario="all_invalid"))
     assert out["valid_count"] == 0
@@ -60,7 +60,7 @@ def test_all_invalid_never_zero():
     assert all(d is None for d in out["distances_mm"])
 
 
-# --- 5. incorrect sample count ---------------------------------------------------------------
+# --- 5. 칸 개수 오류 ---------------------------------------------------------------
 @pytest.mark.parametrize("n", [10, 12])
 def test_wrong_sample_count_rejected(n):
     m = msg()
@@ -75,7 +75,7 @@ def test_wrong_sample_count_rejected(n):
     assert e.value.reason == "sample_count"
 
 
-# --- 6. out-of-order samples --------------------------------------------------------------
+# --- 6. 칸 순서 뒤섞임 --------------------------------------------------------------
 def test_out_of_order_reordered_by_index():
     m = ms.apply_fault(msg(), "out_of_order")[0]
     assert m["samples"][0]["sample_index"] == 10
@@ -93,7 +93,7 @@ def test_duplicate_sample_index_rejected():
     assert e.value.reason == "duplicate_index"
 
 
-# --- 7. duplicate scan id -----------------------------------------------------------------
+# --- 7. 스캔 번호 중복 -----------------------------------------------------------------
 def test_duplicate_and_stale_scan_id_rejected():
     v = ScanValidator()
     first, dup = ms.apply_fault(msg(5), "duplicate")
@@ -102,13 +102,13 @@ def test_duplicate_and_stale_scan_id_rejected():
         v.validate(dup)
     assert e.value.reason == "duplicate_scan_id"
     with pytest.raises(ScanRejected):
-        v.validate(msg(4))  # older id
+        v.validate(msg(4))  # 이미 받은 것보다 오래된 번호
     v.validate(msg(6))
-    # A new board session (App restarted) restarts numbering and is accepted.
+    # 앱이 재시작되어 세션이 바뀌면 번호가 처음부터 다시 시작해도 받아들임
     v.validate(msg(1, session_id="new-session"))
 
 
-# --- 8. incomplete scan ---------------------------------------------------------------------
+# --- 8. 불완전 스캔 ---------------------------------------------------------------------
 def test_incomplete_scan_accepted_with_missing_slots():
     m = ms.apply_fault(msg(), "incomplete")[0]
     out = ScanValidator().validate(m)
@@ -118,7 +118,7 @@ def test_incomplete_scan_accepted_with_missing_slots():
     assert out["valid_count"] == 7
 
 
-# --- 17. angular mismatch --------------------------------------------------------------------
+# --- 17. 각도 불일치 --------------------------------------------------------------------
 def test_angle_mismatch_rejected():
     m = ms.apply_fault(msg(), "angle_mismatch")[0]
     with pytest.raises(ScanRejected) as e:
@@ -149,7 +149,7 @@ def test_valid_flag_with_out_of_range_distance_is_invalid():
     assert out["ranges"][2] == math.inf
 
 
-# --- production schema parity ----------------------------------------------------------------
+# --- 실제 보드 메시지와 형식 일치 확인 ----------------------------------------------------------------
 def test_board_assembler_fixture_validates():
     board = load("board_assembler_scan.json")
     out = ScanValidator().validate(board)

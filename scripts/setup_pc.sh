@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Install what the external PC needs (Ubuntu 24.04 / WSL2, ROS 2 Jazzy). Idempotent.
-#   bash scripts/setup_pc.sh            # install missing packages (uses sudo)
-#   bash scripts/setup_pc.sh --check    # only report what is missing
+# 외부 PC에 필요한 프로그램을 설치합니다 (Ubuntu 24.04 / WSL2, ROS 2 Jazzy). 여러 번 실행해도 안전합니다.
+#   bash scripts/setup_pc.sh            # 없는 패키지만 설치 (sudo 사용)
+#   bash scripts/setup_pc.sh --check    # 설치하지 않고 무엇이 없는지만 보여 줌
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common_pc.sh"
 

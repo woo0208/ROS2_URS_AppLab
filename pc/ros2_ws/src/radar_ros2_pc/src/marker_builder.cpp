@@ -12,6 +12,7 @@ using visualization_msgs::msg::Marker;
 
 constexpr double kRadToDeg = 180.0 / M_PI;
 
+// 빨강·초록·파랑·투명도로 색을 만듦 (각 0~1)
 std_msgs::msg::ColorRGBA rgba(float r, float g, float b, float a) {
   std_msgs::msg::ColorRGBA c;
   c.r = r;
@@ -21,6 +22,7 @@ std_msgs::msg::ColorRGBA rgba(float r, float g, float b, float a) {
   return c;
 }
 
+// (거리, 각도) -> 화면 좌표 (x, y). 각도 0 = 정면(+X), 양수 = 왼쪽(+Y)
 geometry_msgs::msg::Point polar(double range, double angle, double z = 0.0) {
   geometry_msgs::msg::Point p;
   p.x = range * std::cos(angle);
@@ -29,6 +31,7 @@ geometry_msgs::msg::Point polar(double range, double angle, double z = 0.0) {
   return p;
 }
 
+// 초 단위 숫자를 ROS의 시간 길이 형식으로 바꿈
 builtin_interfaces::msg::Duration seconds(double s) {
   builtin_interfaces::msg::Duration d;
   d.sec = static_cast<int32_t>(std::floor(s));
@@ -36,6 +39,7 @@ builtin_interfaces::msg::Duration seconds(double s) {
   return d;
 }
 
+// 모든 마커에 공통인 기본값(좌표계, 시각, 이름, 번호, 모양, 수명)을 채운 빈 마커를 만듦
 Marker base(const MarkerStyle &style, const builtin_interfaces::msg::Time &stamp, const char *ns, int id,
             int type, double lifetime_s) {
   Marker m;
@@ -52,6 +56,7 @@ Marker base(const MarkerStyle &style, const builtin_interfaces::msg::Time &stamp
   return m;
 }
 
+// 고정 배경을 그림: 0.5 m 빨간 호, 1.0 m 노란 호, 2.0 m 회색 호, 시야 양 끝선, "2.0 m" 글자, 센서 몸체(파란 상자)
 void add_zones(visualization_msgs::msg::MarkerArray &out, const MarkerStyle &style,
                const builtin_interfaces::msg::Time &stamp) {
   struct Arc {
@@ -110,6 +115,7 @@ std_msgs::msg::ColorRGBA risk_color(RiskLevel level, float alpha) {
   }
 }
 
+// 스캔 1회분의 화면을 모두 만듦: 배경 -> 광선 -> 현재 점 -> 기록 -> 최근접 점 -> 접근 화살표 -> 상태 글자
 visualization_msgs::msg::MarkerArray build_scan_markers(const AnalysisResult &result, const ScanInput &scan,
                                                         const std::deque<HistoryScan> &history,
                                                         const MarkerStyle &style, const StatusInfo &status,
@@ -118,10 +124,10 @@ visualization_msgs::msg::MarkerArray build_scan_markers(const AnalysisResult &re
   add_zones(out, style, stamp);
   const double life = style.lifetime_s;
 
-  // Rays: colored by each sample's own distance zone; invalid directions are faint gray.
+  // 광선: 칸마다 센서에서 측정점까지 선을 긋고, 그 거리 구역 색으로 칠함. 측정 실패 방향은 옅은 회색
   Marker rays = base(style, stamp, ns::kRays, 0, Marker::LINE_LIST, life);
   rays.scale.x = 0.01;
-  // Current points.
+  // 현재 스캔의 측정점 (거리 구역별 초록/노랑/빨강)
   Marker current = base(style, stamp, ns::kCurrent, 0, Marker::SPHERE_LIST, life);
   current.scale.x = current.scale.y = current.scale.z = style.point_size_m;
   for (std::size_t i = 0; i < scan.ranges.size(); ++i) {
@@ -143,8 +149,9 @@ visualization_msgs::msg::MarkerArray build_scan_markers(const AnalysisResult &re
   if (current.points.empty()) current.action = Marker::DELETE;
   out.markers.push_back(current);
 
-  // History: older scans fade out. history.back() is the current scan (drawn above), so
-  // ages 1..N-1 are drawn here; unused slots are deleted so the 11th scan really drops the oldest.
+  // 기록: 이전 스캔들을 파란 점으로, 오래될수록 더 투명하게 그림.
+  // 가장 최근(history.back())은 위에서 현재 점으로 이미 그렸으므로 여기서는 1~N-1번째 이전 스캔만 그림.
+  // 쓰지 않는 번호는 삭제 명령을 보내서, 11번째 스캔이 오면 가장 오래된 점이 화면에서 실제로 사라지게 함.
   const std::size_t max_slots = 16;
   const std::size_t n = history.size();
   for (std::size_t age = 1; age < max_slots; ++age) {
@@ -160,6 +167,7 @@ visualization_msgs::msg::MarkerArray build_scan_markers(const AnalysisResult &re
     out.markers.push_back(h);
   }
 
+  // 가장 가까운 장애물: 큰 구, 현재 위험도 색. 유효한 칸이 없으면 삭제
   Marker nearest = base(style, stamp, ns::kNearest, 0, Marker::SPHERE, life);
   if (result.min_distance_m && result.min_angle_rad) {
     nearest.pose.position = polar(*result.min_distance_m, *result.min_angle_rad, 0.02);
@@ -170,20 +178,22 @@ visualization_msgs::msg::MarkerArray build_scan_markers(const AnalysisResult &re
   }
   out.markers.push_back(nearest);
 
+  // 접근 화살표: APPROACHING 방향에 자홍색 화살표. 접근이 아니면 삭제
   Marker arrow = base(style, stamp, ns::kApproach, 0, Marker::ARROW, life);
   if (result.approach == ApproachStatus::kApproaching && result.approach_evidence) {
     const auto &ev = *result.approach_evidence;
     arrow.points.push_back(polar(ev.latest_m + 0.35, ev.angle_rad, 0.05));
     arrow.points.push_back(polar(ev.latest_m + 0.05, ev.angle_rad, 0.05));
-    arrow.scale.x = 0.04;  // shaft diameter
-    arrow.scale.y = 0.09;  // head diameter
-    arrow.scale.z = 0.08;  // head length
+    arrow.scale.x = 0.04;  // 화살표 몸통 굵기
+    arrow.scale.y = 0.09;  // 화살촉 폭
+    arrow.scale.z = 0.08;  // 화살촉 길이
     arrow.color = rgba(1.0f, 0.3f, 1.0f, 1.0f);
   } else {
     arrow.action = Marker::DELETE;
   }
   out.markers.push_back(arrow);
 
+  // 상태 글자 3줄: (1) 위험도·최소 거리·각도 (2) 접근 상태 (3) 유효 칸 수·기록 수·스캔 번호·연결 상태
   Marker text = base(style, stamp, ns::kStatus, 0, Marker::TEXT_VIEW_FACING, life);
   text.pose.position.x = -0.35;
   text.pose.position.y = 0.0;
@@ -216,6 +226,7 @@ visualization_msgs::msg::MarkerArray build_scan_markers(const AnalysisResult &re
   return out;
 }
 
+// 데이터가 끊겼을 때의 화면: 모두 지우고(DELETEALL) 배경과 회색 "UNKNOWN NO DATA (이유)" 글자만 그림
 visualization_msgs::msg::MarkerArray build_expired_markers(const MarkerStyle &style, const std::string &reason,
                                                            const builtin_interfaces::msg::Time &stamp) {
   visualization_msgs::msg::MarkerArray out;

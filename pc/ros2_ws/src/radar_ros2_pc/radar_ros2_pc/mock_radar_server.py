@@ -1,10 +1,12 @@
-"""mock_radar_server: a stand-in for the UNO Q App that serves synthetic scans over the same
-WebSocket protocol, so the full PC pipeline (receiver -> /scan -> monitor -> markers/CSV) can
-run without hardware.
+"""mock_radar_server: 실제 UNO Q 보드 대신 가짜 스캔을 보내 주는 "가상 보드".
 
+실제 보드와 똑같은 WebSocket 형식으로 만든 스캔을 보내기 때문에, 하드웨어 없이도
+PC 전체 흐름(수신 -> /scan -> 분석 -> 마커/CSV)을 시험할 수 있습니다.
+
+사용 예:
   ros2 run radar_ros2_pc mock_radar_server --scenario demo --period 0.6
   ros2 run radar_ros2_pc mock_radar_server --scenario approaching --faults out_of_order,duplicate
-  ros2 run radar_ros2_pc mock_radar_server --drop-after 5 --down-time 3     # disconnect test
+  ros2 run radar_ros2_pc mock_radar_server --drop-after 5 --down-time 3     # 연결 끊김 시험
 """
 
 import argparse
@@ -19,6 +21,8 @@ from radar_ros2_pc import mock_scenarios as ms
 
 
 class MockServer:
+    """가상 보드 서버. 시나리오대로 스캔을 만들고, 원하면 고장(순서 뒤섞기, 중복 등)이나 연결 끊김을 흉내 냅니다."""
+
     def __init__(self, args):
         self.args = args
         self.session = args.session or f"mock-{time.strftime('%Y%m%dT%H%M%S')}"
@@ -28,7 +32,8 @@ class MockServer:
         self.sent_scans = 0
         self.fault_cycle = [f for f in args.faults.split(",") if f] if args.faults else []
 
-    async def handler(self, ws, path=None):  # `path` for websockets < 13
+    async def handler(self, ws, path=None):  # path 인자는 예전 websockets(13 미만) 호환용
+        # PC 1대 접속: hello를 먼저 보내고, 이후 스캔은 대기열(최대 16개)을 통해 보냄
         queue = asyncio.Queue(maxsize=16)
         self.clients.add(queue)
         print(f"[mock] client connected ({len(self.clients)})", flush=True)
@@ -52,6 +57,7 @@ class MockServer:
             pass
 
     def broadcast(self, msg):
+        """접속한 모든 PC에 메시지를 보냄. 대기열이 가득 차면 가장 오래된 것을 버림 (실제 보드와 같은 방식)."""
         text = json.dumps(msg, separators=(",", ":"))
         for q in list(self.clients):
             if q.full():
@@ -59,6 +65,7 @@ class MockServer:
             q.put_nowait(text)
 
     def next_messages(self):
+        """다음 스캔을 만듭니다. 고장 주입이 켜져 있으면 N번째마다 고장 난 메시지로 바꿉니다."""
         scenario = ms.SCENARIOS[self.args.scenario]
         self.scan_id += 1
         msg = ms.build_scan_message(self.scan_id, scenario(self.k), self.session,
@@ -71,6 +78,7 @@ class MockServer:
         return [msg]
 
     async def produce(self, stop_after):
+        """정해진 주기로 스캔을 보내고, 1초마다 heartbeat도 보냅니다."""
         last_hb = 0.0
         while stop_after is None or self.sent_scans < stop_after:
             for m in self.next_messages():
@@ -85,6 +93,7 @@ class MockServer:
         return "drop"
 
     async def run(self):
+        """서버를 열고 스캔을 보냅니다. --drop-after 를 주면 N 스캔 뒤 서버를 닫았다가 다시 열어 "보드 꺼짐"을 흉내 냅니다."""
         cycles = 0
         while True:
             stop_after = self.args.drop_after if self.args.drop_after else None
@@ -105,6 +114,7 @@ class MockServer:
 
 
 def parse_args(argv):
+    """실행 옵션 읽기 (시나리오, 주기, 고장 종류, 끊김 시험 등)."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8765)
@@ -116,7 +126,7 @@ def parse_args(argv):
     p.add_argument("--down-time", type=float, default=3.0, help="seconds the server stays down")
     p.add_argument("--max-scans", type=int, default=0, help="exit after N scans (0 = run forever)")
     p.add_argument("--session", default="")
-    args, _unknown = p.parse_known_args(argv)  # ignore --ros-args when started by launch
+    args, _unknown = p.parse_known_args(argv)  # launch로 실행될 때 붙는 --ros-args 는 무시
     return args
 
 
