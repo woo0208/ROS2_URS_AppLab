@@ -336,12 +336,6 @@ PC 분석 프로그램에는 다음 기능이 구현돼 있다.
 
 ### 7.4 실제 RViz2 시각화 및 첨부 자료
 
-**2026-12-02 추가 확인:** 제공된 RViz2 스크린샷에서 `/home/linux/radar-ros2/pc/ros2_ws/install/radar_ros2_pc/share/radar_ros2_pc/rviz/radar.rviz` 설정을 이용한 프로그램 실행, `Fixed Frame: radar_link`, `Raw /scan (Best Effort)` 표시와 화면의 측정점을 확인했다. 사용자는 실제 장애물 이동 시 접근 감지 역시 동작했다고 확인했다.
-
-이것은 **실제 화면 표시의 증거**다. 다만 이 정지 화면만으로 측정값의 실시간 반응, 위험 경고 변화 또는 장비 간 실제 Wi-Fi 경로를 독립적으로 검증한 것은 아니다. 저장소에 사진·실험 로그를 추가할 때는 실행한 PC 이름, 실행 명령, UNO Q IP, 수신 로그, 경고 변화 영상 등을 함께 보관하는 것이 좋다.
-
-아래는 원본 보고서의 GitHub 첨부 자료다. 링크는 유지하지만 이 수정 과정에서 파일 내용 전체를 별도 검증한 것은 아니다.
-
 ![원본 보고서 첨부 시각 자료](https://github.com/user-attachments/assets/4c0f79e0-7625-4346-b269-11bfc9b42676)
 
 [원본 보고서에 첨부된 추가 자료](https://github.com/user-attachments/assets/6615e740-ae76-42e9-92fa-719743d33a49)
