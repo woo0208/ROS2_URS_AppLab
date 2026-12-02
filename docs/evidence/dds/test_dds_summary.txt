@@ -1,0 +1,45 @@
+test_dds_run1.log:1/4 Test #1: radar_unit .......................   Passed    0.00 sec
+test_dds_run1.log:2: two /scan messages: 13 slots and 11 projected points each
+test_dds_run1.log:2: two /scan messages: 13 slots and 11 projected points each
+test_dds_run1.log:2/4 Test #2: radar_mock_pipeline ..............   Passed    6.87 sec
+test_dds_run1.log:3: URS RPC compatibility: 5 test groups passed
+test_dds_run1.log:3/4 Test #3: urs_rpc_unit .....................   Passed    0.00 sec
+test_dds_run1.log:4: 45 recorded scans (0..44) received in order, values identical, 6 invalid slots as NaN, 45 scan_info joined, link CONNECTED
+test_dds_run1.log:4/4 Test #4: urs_replay_pipeline ..............   Passed    8.32 sec
+test_dds_run1.log:100% tests passed, 0 tests failed out of 4
+test_dds_run1.log:[fake_router-1] URS mode: 45 recorded scans, speed x4
+test_dds_run1.log:Ran 1 test in 17.128s
+test_dds_run1.log:OK
+test_dds_run1.log:Ran 2 tests in 0.002s
+test_dds_run1.log:OK
+test_dds_run1.log:[radar-pc] ALL DDS TESTS PASSED
+test_dds_run2.log:1/4 Test #1: radar_unit .......................   Passed    0.00 sec
+test_dds_run2.log:2: two /scan messages: 13 slots and 11 projected points each
+test_dds_run2.log:2: two /scan messages: 13 slots and 11 projected points each
+test_dds_run2.log:2/4 Test #2: radar_mock_pipeline ..............   Passed    6.87 sec
+test_dds_run2.log:3: URS RPC compatibility: 5 test groups passed
+test_dds_run2.log:3/4 Test #3: urs_rpc_unit .....................   Passed    0.00 sec
+test_dds_run2.log:4: 45 recorded scans (0..44) received in order, values identical, 6 invalid slots as NaN, 45 scan_info joined, link CONNECTED
+test_dds_run2.log:4/4 Test #4: urs_replay_pipeline ..............   Passed    8.32 sec
+test_dds_run2.log:100% tests passed, 0 tests failed out of 4
+test_dds_run2.log:[fake_router-1] URS mode: 45 recorded scans, speed x4
+test_dds_run2.log:Ran 1 test in 17.130s
+test_dds_run2.log:OK
+test_dds_run2.log:Ran 2 tests in 0.002s
+test_dds_run2.log:OK
+test_dds_run2.log:[radar-pc] ALL DDS TESTS PASSED
+test_dds_run3.log:1/4 Test #1: radar_unit .......................   Passed    0.00 sec
+test_dds_run3.log:2: two /scan messages: 13 slots and 11 projected points each
+test_dds_run3.log:2: two /scan messages: 13 slots and 11 projected points each
+test_dds_run3.log:2/4 Test #2: radar_mock_pipeline ..............   Passed    6.85 sec
+test_dds_run3.log:3: URS RPC compatibility: 5 test groups passed
+test_dds_run3.log:3/4 Test #3: urs_rpc_unit .....................   Passed    0.00 sec
+test_dds_run3.log:4: 45 recorded scans (0..44) received in order, values identical, 6 invalid slots as NaN, 45 scan_info joined, link CONNECTED
+test_dds_run3.log:4/4 Test #4: urs_replay_pipeline ..............   Passed    8.32 sec
+test_dds_run3.log:100% tests passed, 0 tests failed out of 4
+test_dds_run3.log:[fake_router-1] URS mode: 45 recorded scans, speed x4
+test_dds_run3.log:Ran 1 test in 17.078s
+test_dds_run3.log:OK
+test_dds_run3.log:Ran 2 tests in 0.002s
+test_dds_run3.log:OK
+test_dds_run3.log:[radar-pc] ALL DDS TESTS PASSED

@@ -8,9 +8,13 @@ PC (Windows 11 + WSL2 Ubuntu 24.04 + ROS 2 Jazzy) connects to that stream, publi
 everything in **RViz2**, all started with **one command**. **All production ROS 2 nodes on the PC are C++17
 (`rclcpp`).**
 
+**Second path (DDS, §11):** a C++ ROS 2 Jazzy node on the UNO Q's own Linux (`radar_node`, reused from PROJECT01, in
+Docker) reads the MCU through the Arduino Router and publishes `/scan` directly over **Wi-Fi/DDS**; the PC runs only
+the analysis and RViz2 (`run_pc.sh --dds`). The WebSocket path stays available; both use the same firmware.
+
 - Detailed design, algorithms and measured results: [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md)
 - Test evidence (what was actually run, and what was not): [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
-- Network message schema: [docs/PROTOCOL.md](docs/PROTOCOL.md)
+- Network message schema and URS RPC: [docs/PROTOCOL.md](docs/PROTOCOL.md)
 
 > The original apps `radar-app` and `ros2-urs-radar-app` are left untouched as backups.
 > This App (`~/ArduinoApps/radar-ros2`) is self-contained.
@@ -53,6 +57,14 @@ External PC: WSL2 Ubuntu 24.04, ROS 2 Jazzy (DDS stays on localhost)
   RViz2 (rviz/radar.rviz)
 ```
 
+DDS path (§11), same firmware, can run at the same time as the App:
+
+```text
+STM32 firmware --(Router: urs_radar_scan / urs_radar_read, PROJECT01 polling RPC)--> radar_node (C++17, rclcpp,
+UNO Q Linux, Docker, host network) --Wi-Fi/DDS: /scan, /radar/scan_info, /radar/connection_status, /tf_static-->
+PC: obstacle_monitor (C++17) -> markers, alerts, CSV -> RViz2
+```
+
 - The **MCU scans by itself** from `setup()`. It never waits for Linux or for a PC, so a PC disconnect
   never stops the sensor. The Linux side only relays.
 - Each scan always has **11 slots**. Invalid samples carry a `failure_reason` (`no_echo`, `echo_timeout`,
@@ -60,9 +72,9 @@ External PC: WSL2 Ubuntu 24.04, ROS 2 Jazzy (DDS stays on localhost)
 - **Python is used only on the board (App Lab) and in offline PC tools**: `mock_radar_server` (synthetic scans),
   `replay_radar_server` (recorded scans), the launch file and the tests. The PC's network receiver, `/scan`
   publisher, analysis, markers and CSV are C++.
-- ROS 2 DDS (Data Distribution Service, ROS 2의 통신 미들웨어) is **not** used across Wi-Fi. The scripts set
-  `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.
-- No Docker and no WSL mirrored networking are needed on the PC: the PC only opens an outbound TCP connection.
+- WebSocket path: ROS 2 DDS (Data Distribution Service, ROS 2의 통신 미들웨어) is **not** used across Wi-Fi
+  (`ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`), and no Docker or WSL mirrored networking is needed on the PC: the PC
+  only opens an outbound TCP connection. The DDS path (§11) needs WSL mirrored networking and firewall rules instead.
 
 ## 3. Installation
 
@@ -204,7 +216,9 @@ Column definitions: [docs/PROJECT_REPORT.md §13](docs/PROJECT_REPORT.md#13-csv-
 
 | Where | Command | What |
 | --- | --- | --- |
-| PC | `bash scripts/test_pc.sh` | 12 suites, 110 test cases: C++ gtest (schema golden master vs. the original Python validator, WebSocket client, receiver node, analysis, CSV, markers), pytest (mock/replay tools, RViz config), 4 launch integration tests (mock pipeline, disconnect/reconnect, recorded-data replay, the one-command launch file) |
+| PC | `bash scripts/test_pc.sh` | 13 suites: C++ gtest (schema golden master vs. the original Python validator, WebSocket client, receiver node, analysis, CSV, markers), pytest (mock/replay tools, RViz config), 5 launch integration tests (mock pipeline, disconnect/reconnect, recorded-data replay, the one-command launch file, `mode:=dds`) |
+| PC | `bash scripts/test_dds.sh` | DDS path without hardware: board package tests (PROJECT01 tests, URS RPC compatibility judged by PROJECT01's own validator, 45 recorded scans through the emulated firmware) and board `radar_node` → UDP-only DDS → PC `obstacle_monitor` |
+| UNO Q | `bash scripts/board_ros2.sh test` | builds the board image with the same board tests inside (CTest) |
 | UNO Q | `bash scripts/test_board.sh` | 15 board-side tests of the scan assembler and WebSocket server (App Lab runtime image) |
 | UNO Q | `bash scripts/capture_live.sh --scans 10` | records N consecutive live scans from the running App and prints per-angle distances, validity and timing |
 | UNO Q | `bash scripts/verify_pc_on_board.sh test\|run ...` | verification only: runs the PC scripts on the board in a Jazzy arm64 container |
@@ -226,3 +240,50 @@ Column definitions: [docs/PROJECT_REPORT.md §13](docs/PROJECT_REPORT.md#13-csv-
 | Status words in RViz in the wrong order | the view was rotated: reload `radar.rviz` (File → Recent Configs) without saving. |
 | Topics not visible from another terminal | run that terminal with the same `ROS_DOMAIN_ID` and `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`. |
 | Sketch acts stale after edits | `arduino-app-cli app clean-cache user:radar-ros2 --force`, then restart. |
+| DDS: PC sees no `/scan` | WSL2 still in NAT mode (`run_pc.sh --dds` warns), Windows/Hyper-V firewall blocks UDP, Public network profile, different `ROS_DOMAIN_ID`, Wi-Fi blocks multicast (`--peer <UNO-Q-IP>` on the PC and `ROS_STATIC_PEERS=<PC-IP>` on the board). |
+| DDS: `check-firmware` fails | the App still runs the old sketch: press **Run** in App Lab once to flash the sketch with URS RPC. |
+| DDS: two `/scan` publishers or TF warnings | the WebSocket receiver (`run_pc.sh --host`) runs in the same domain as the board node: use one PC path at a time, or different `ROS_DOMAIN_ID`s. |
+
+## 11. DDS path: `/scan` published on the UNO Q
+
+The board's own Linux runs PROJECT01's C++ `radar_node` in Docker (`board/`, image `radar-ros2-board:jazzy`; an
+existing PROJECT01 image is not touched). It polls the MCU through `/var/run/arduino-router.sock` with PROJECT01's
+URS RPC, which the sketch now serves next to its notifications ([PROTOCOL.md §4](docs/PROTOCOL.md)), and publishes
+`/scan` (Best Effort, frame `radar_link`, invalid slots NaN), `/tf_static` (`radar_base → radar_link`),
+`/radar/scan_info` and `/radar/connection_status`. The PC runs only `obstacle_monitor` and RViz2.
+
+**One-time preparation (user actions, not done by the scripts):**
+
+1. UNO Q: open the App in App Lab and press **Run** once, so the sketch with URS RPC is flashed. The WebSocket stream keeps working.
+2. UNO Q: Docker Compose must be available (as for PROJECT01), and the App folder `~/ArduinoApps/radar-ros2` must contain this version (`board/`, `sketch/urs_*.hpp`).
+3. PC (Windows 11): WSL mirrored networking. `%UserProfile%\.wslconfig`:
+   ```ini
+   [wsl2]
+   networkingMode=mirrored
+   ```
+   then `wsl --shutdown` in PowerShell and reopen the WSL terminal.
+4. PC: allow inbound UDP for DDS through the Windows and Hyper-V firewalls. A network marked **Public** blocks
+   unsolicited inbound traffic; a Private profile or explicit rules are needed.
+
+**Run:**
+
+```bash
+# UNO Q (App running), from the App folder
+bash scripts/board_ros2.sh build
+bash scripts/board_ros2.sh check-router        # "Router socket RPC OK"
+bash scripts/board_ros2.sh check-firmware      # "Firmware RPC OK: 150 deg / 15 deg / 11 samples"
+bash scripts/board_ros2.sh run --ros-args -p csv_path:=/data/radar.csv
+
+# PC (WSL2, mirrored networking)
+bash scripts/run_pc.sh --dds                   # add --peer 192.168.0.194 if multicast discovery is blocked
+```
+
+Both sides default to `ROS_DOMAIN_ID=0`, `RMW_IMPLEMENTATION=rmw_fastrtps_cpp`, `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET`.
+In DDS mode the PC's NO DATA timeout is 4.5 s (one lost Best Effort scan is tolerated). Without hardware:
+`bash scripts/board_ros2.sh mock` on the board, or `bash scripts/test_dds.sh` on the PC.
+
+Differences from the WebSocket path: `/scan` invalid slots are all NaN and the CSV `failure_reason` is `invalid`
+(the URS RPC carries only valid/invalid; the detailed reasons stay in the WebSocket path and the App's logs); the
+CSV `session_id` is `board-<UTC>` and `scan_id` is the node's request id; `/scan` is stamped with the board's
+clock (keep NTP on both machines); the link status describes the node ↔ MCU link, so a lost Wi-Fi link shows up as
+`NO DATA` after the timeout.

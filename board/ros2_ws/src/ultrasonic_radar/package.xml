@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>ultrasonic_radar</name>
+  <version>0.2.0</version>
+  <description>Board-side ROS 2 Jazzy /scan publisher for the Arduino UNO Q radar (reused from PROJECT01):
+    reads the MCU over the Arduino Router socket (URS RPC) and publishes /scan, /tf_static and, for the
+    PC-side obstacle_monitor, /radar/scan_info and /radar/connection_status over DDS.</description>
+  <maintainer email="woo0208@users.noreply.github.com">ROS2_URS contributors</maintainer>
+  <license>NOASSERTION</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>diagnostic_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>tf2_ros</depend>
+  <build_depend>libmsgpack-cxx-dev</build_depend>
+  <test_depend>laser_geometry</test_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

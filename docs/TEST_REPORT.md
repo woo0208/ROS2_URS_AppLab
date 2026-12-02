@@ -353,3 +353,57 @@ one direction → `APPROACHING` and the rim arrow in that direction; stopping th
 → `DISCONNECTED` / `NO DATA` within ~3.5 s, and after **Run** again automatic reconnection without restarting the PC
 side (covering the sensor does not stop data: it gives near or invalid readings, never 0 m); a new `pc/data/radar_raw_*.csv` with the real `session_id`; no
 `incompatible QoS` warning in the console; Ctrl-C ends everything cleanly.
+
+## 9. Stage H: DDS path, board-side ROS 2 publisher (2026-12-02)
+
+Branch `feature/board-dds-publisher` (from `9fd4da4`). Same PC as §8. **HC-SR04, SG90 and the UNO Q were not
+touched; the board did not answer ping during this stage.** PROJECT01 (`Desktop\ROS2_URS`) was only read and
+copied; its working tree was left as found.
+
+### 9.1 Investigation (read only)
+
+| Item | Result |
+| --- | --- |
+| PROJECT01 board publisher | C++ `radar_node`, Docker host network, Router socket, polling RPC `urs_radar_scan`/`urs_radar_read`; external-PC DDS never verified in PROJECT01 |
+| PROJECT02 firmware | did not provide those RPCs; the App's Python registers the notification routes; `arduino-router` 0.11.0 contains `Route already exists` |
+| PC network | WSL2 NAT (172.31.248.184/20), no `.wslconfig`; Windows 11 23H2 (22631, mirrored mode supported); Ethernet 192.168.0.31/24 = board subnet; profile **Public**; Fast DDS installed, Cyclone not |
+| Tools | `arduino-cli` 1.4.1 (Arduino IDE) with `arduino:zephyr` 1.0.0; compiling with the sketch profile made `arduino-cli` download `Arduino_RouterBridge` 0.4.4 into its library cache (local PC change, the board unaffected); Docker Desktop installed but engine stopped |
+| Compatibility probe | PROJECT01 `radar_node` (mock) → PROJECT02 `obstacle_monitor` over UDP-only DDS: works (CSV `metadata_missing` before `/radar/scan_info` was added) |
+
+### 9.2 Results: **IMPLEMENTED, BUILD VERIFIED, MOCK + RECORDED-DATA VERIFIED (same host), GUI VERIFIED (same host)**
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Sketch compiles | `arduino-cli compile --fqbn arduino:zephyr:unoq --warnings all` (copy of `sketch/`, no upload) | OK: 105,792 B flash, 42,960 B RAM; 2 warnings, both in `Arduino_HardwareServo`, identical to the unchanged sketch |
+| Board package | `bash scripts/test_dds.sh` (colcon, `-Wall -Wextra -Wpedantic`) | build 0 warnings; **4/4**: `radar_unit`, `radar_mock_pipeline` (PROJECT01), `urs_rpc_unit` (5 groups: probe, servo fault, binding, freeze, no duplicates, stale ID, partial scan, sweep clamp, 32-bit wrap, every status → range 0 / NaN; judged by PROJECT01's `radar::Scan`), `urs_replay_pipeline` |
+| Recorded scans through the emulated firmware | `urs_replay_pipeline` (fake router `--urs` = `urs_rpc.hpp` fed with all 45 scans of `powered_capture_2_long.json` at 8×) | 3 runs: **45/45 scans in order, values identical, 6 invalid slots NaN, 45 `scan_info` joined, link CONNECTED**; board CSV 11 rows per scan |
+| Board → DDS → PC | `tests/dds/test_board_to_pc.launch.py` (UDPv4 only, SUBNET) | **3/3**: ≥ 40 recorded scans in order at the PC, markers = valid samples, `/scan` Best Effort on both ends, one TF parent (`radar_base`), link CONNECTED; PC CSV holds the recorded values with the board's `scan_id`/`session_id`, no `metadata_missing` |
+| PC suite | `bash scripts/test_pc.sh` | **13/13** suites (new `test_launch_dds`: only `obstacle_monitor`, no `/scan` publisher on the PC, timeout 4.5 s); WebSocket path unchanged |
+| Docker | `docker compose -f board/docker-compose.yml --profile mock config` | valid; the build context of the Dockerfile reproduced in a temp folder: build + 4/4 tests. **Image build itself NOT TESTED** (engine stopped) |
+| GUI | board `radar_node` + fake router → `run_pc.sh --dds` (RViz2) | `Global Status: Ok` (board TF), points, `DANGER 0.44 m`, link CONNECTED, 0 QoS warnings (`docs/evidence/rviz/rviz_dds_board_publisher_recorded.png`; recorded data, same host) |
+
+Fixed during the stage: the request binding first skipped a scan that completed while the previous one was being
+read (now: newest unserved scan); the replay checker stopped before the last recorded scan; `warn_if_wsl_nat` took
+WSL's DNS tunnel address on `lo` for a LAN address.
+
+### 9.3 Physical verification: **NOT TESTED** (separate item)
+
+Not possible in this stage: flashing the sketch, building the image on the board, and real DDS traffic from the UNO Q
+over Wi-Fi to WSL2. Prerequisites (user actions): WSL mirrored networking, DDS UDP allowed in the Windows/Hyper-V
+firewall (the profile is Public), App started once with **Run** (flashes the sketch). Then:
+
+```bash
+# UNO Q
+bash scripts/board_ros2.sh test && bash scripts/board_ros2.sh build
+bash scripts/board_ros2.sh check-firmware            # expect: Firmware RPC OK: 150 deg / 15 deg / 11 samples
+bash scripts/board_ros2.sh run --ros-args -p csv_path:=/data/radar.csv
+# PC
+bash scripts/run_pc.sh --dds                         # or --peer 192.168.0.194 if discovery fails
+ros2 topic info -v /scan                             # publisher radar_node (BEST_EFFORT), subscriber obstacle_monitor
+ros2 topic hz /scan                                  # ~0.76 Hz
+```
+
+Success criteria: no NAT warning; `/scan` from `radar_node` at ~0.76 Hz with 11 slots; `scan_info` and link status
+CONNECTED in RViz2, `Global Status: Ok`; real objects at the right place (a hand ~0.4 m straight ahead → point just above
+the sensor, `DANGER`); the App's WebSocket stream (`curl http://192.168.0.194:8765/health`) still answering at the same
+time; PC CSV with `session_id board-…`; Ctrl-C / `docker compose` stop end cleanly.

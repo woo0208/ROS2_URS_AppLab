@@ -4,6 +4,10 @@
 // HC-SR04 at every step and pushes each sample to Linux with Bridge.notify().
 // Scanning starts in setup() and never waits for Linux or the network: if nobody listens,
 // notifications are simply dropped by the router.
+//
+// The same scans are also served through PROJECT01's polling RPC (urs_radar_scan /
+// urs_radar_read, see urs_rpc.hpp) for the board-side ROS 2 node that publishes /scan over DDS.
+// Both paths use different router routes, so the App Lab WebSocket path keeps working.
 
 #include <Arduino.h>
 #include <Arduino_HardwareServo.h>
@@ -13,10 +17,18 @@
 
 #include "radar_config.h"
 #include "radar_protocol.h"
+#include "urs_rpc.hpp"
 
 namespace {
 namespace cfg = radar_config;
 using radar::SampleStatus;
+
+static_assert(urs::kCount == cfg::kSampleCount && urs::kGeometry.start() == cfg::kStartDeg &&
+                  urs::kGeometry.step_deg == cfg::kStepDeg,
+              "URS RPC geometry must match the scan geometry");
+static_assert(radar::min_range_mm == cfg::kMinRangeMm && radar::max_range_mm == cfg::kMaxRangeMm,
+              "URS RPC range limits must match the firmware");
+urs::ScanSnapshotServer urs_server;
 
 enum class Phase : int32_t { kMeasuring = 0, kReturning = 1, kServoFault = 2 };
 
@@ -95,6 +107,7 @@ void send_sample(int index, SampleStatus status, uint32_t echo_us, uint32_t samp
   Bridge.notify(radar::kSampleMethod, static_cast<int32_t>(scan_id), static_cast<int32_t>(index),
                 static_cast<int32_t>(cfg::angle_deg(index)), distance_mm, static_cast<int32_t>(status),
                 static_cast<int32_t>(echo_us), static_cast<int32_t>(sample_ms - scan_first_ping_ms));
+  urs_server.add_sample(index, status, distance_mm, sample_ms - scan_first_ping_ms);
 }
 
 void finish_scan(uint32_t now) {
@@ -103,6 +116,7 @@ void finish_scan(uint32_t now) {
       scans_completed > 0 ? static_cast<int32_t>(scan_first_ping_ms - prev_scan_first_ping_ms) : 0;
   Bridge.notify(radar::kScanDoneMethod, static_cast<int32_t>(scan_id),
                 static_cast<int32_t>(cfg::kSampleCount), sweep_ms, period_ms);
+  urs_server.complete_scan(scan_first_ping_ms, now, static_cast<uint32_t>(period_ms));
   prev_scan_first_ping_ms = scan_first_ping_ms;
   ++scans_completed;
   scan_id = scan_id >= 0x7ffffffeu ? 1 : scan_id + 1;
@@ -131,6 +145,10 @@ std::array<int32_t, radar::kConfigFields> get_config() {
   c[radar::kCfgScansCompleted] = static_cast<int32_t>(scans_completed);
   return c;
 }
+
+// PROJECT01 polling RPC for the board-side ROS 2 node (runs in the main loop: provide_safe).
+radar::Metadata urs_scan_status(int32_t id) { return urs_server.scan_status(id, millis()); }
+radar::Chunk urs_read_samples(int32_t id, int32_t first) { return urs_server.read_samples(id, first); }
 
 void scan_step(uint32_t now) {
   if (phase == Phase::kServoFault) {
@@ -186,8 +204,11 @@ void setup() {
     phase = Phase::kServoFault;
   }
 
+  urs_server.set_servo_ok(servo_ok);
   Bridge.begin();
   Bridge.provide_safe(radar::kGetConfigMethod, get_config);
+  Bridge.provide_safe(radar::scan_method, urs_scan_status);
+  Bridge.provide_safe(radar::read_method, urs_read_samples);
   Monitor.begin();
   Monitor.println(servo_ok ? "radar-ros2: servo attached, scanning -75..+75 deg / 15 deg"
                            : "radar-ros2: SERVO ATTACH FAILED on D9, sending servo_fault samples");

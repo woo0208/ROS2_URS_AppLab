@@ -9,6 +9,11 @@ Verification evidence is in [TEST_REPORT.md](TEST_REPORT.md) and `docs/evidence/
 > all tests. The RViz2 view was redesigned (§9). The board side (sketch, App Lab Python, protocol) is unchanged.
 > Post-migration verification is build, mock, recorded-data and GUI only: **live hardware was not retested**
 > (sensor and servo powered off), see [TEST_REPORT.md §8](TEST_REPORT.md#8-stage-g-c-migration-and-rviz2-redesign-2026-12-01).
+>
+> **Update 2026-12-02: DDS path (§19).** A second, optional path: PROJECT01's C++ `radar_node` runs on the UNO Q's
+> Linux and publishes `/scan` over Wi-Fi/DDS; the sketch additionally serves PROJECT01's polling RPC. The WebSocket
+> path is unchanged. Verified on one host (build, tests, recorded data, GUI); **real board-to-PC DDS not tested**
+> ([TEST_REPORT.md §9](TEST_REPORT.md#9-stage-h-dds-path-board-side-ros-2-publisher-2026-12-02)).
 
 ## 1. Project purpose
 
@@ -413,3 +418,47 @@ extra key `server`; `/diagnostics` has extra keys; the node exits with code 0 on
 | FOV | Field of View | 센서 시야각 (±75°) |
 | CSV | Comma-Separated Values | 쉼표 구분 텍스트 표 |
 | HUD | Heads-Up Display | 화면 고정 정보 표시 (RViz2 기본 기능에는 없음) |
+
+## 19. DDS path: board-side ROS 2 C++ publisher (PROJECT01 reuse, 2026-12-02)
+
+**Goal (user decision).** A ROS 2 Jazzy C++ node on the UNO Q's Linux publishes `/scan` directly; the PC's C++
+`obstacle_monitor` subscribes over Wi-Fi/DDS. PROJECT01's board publisher is reused first, PROJECT02's analysis,
+RViz2 and CSV are kept, and the WebSocket path is not removed. No UART adapter, USB gadget or usbipd-win.
+
+**Why the firmware serves PROJECT01's RPC (option A).** PROJECT01's `radar_node` polls the MCU with `urs_radar_scan`
+/ `urs_radar_read`, which the PROJECT02 sketch did not provide. Making the node consume PROJECT02's notifications
+instead would collide with the App's Python, which registers those routes (`arduino-router` rejects a second
+registration: `Route already exists`). So the sketch now serves both: notifications for the App (unchanged) and
+PROJECT01's polling RPC for `radar_node`, on different routes.
+
+| Unit | File | Role |
+| --- | --- | --- |
+| `urs::ScanSnapshotServer` | `sketch/urs_rpc.hpp:25` (`add_sample` :30, `complete_scan` :39, `scan_status` :54, `read_samples` :86) | pure C++ (no Arduino headers, unit-tested on the PC): keeps the latest complete scan, binds a new request ID to the newest unserved scan and freezes it while the node reads |
+| sketch integration | `sketch/sketch.ino:31`, `:110`, `:119`, `:150`–`151`, `:207`–`211` | feeds every sample and scan end into the server; registers the two RPCs with `Bridge.provide_safe` (main loop, no data race with the scan state machine) |
+| wire format | `sketch/urs_protocol.hpp` | PROJECT01 `radar_protocol.hpp`, unchanged; shared by MCU and node |
+| `radar_node` | `board/ros2_ws/src/ultrasonic_radar/src/radar_node.cpp:45` | PROJECT01 node (polling `poll_scan` :113, `publish_scan` :218, probe :271), plus `/radar/scan_info` (`make_scan_info` :167) and `/radar/connection_status` (`set_link` :155) for the PC's monitor; parameters `publish_scan_info`, `link_timeout_ms` |
+| RPC client and scan validation | `router_client.cpp:66`, `scan_data.cpp:9`, `:26` | PROJECT01, unchanged |
+| deployment | `board/Dockerfile`, `board/Dockerfile.dockerignore`, `board/docker-compose.yml`, `scripts/board_ros2.sh` | PROJECT01's Docker/Compose setup: host network, read-only Router socket, DDS defaults (domain 0, Fast DDS, SUBNET, optional static peers); own image name `radar-ros2-board:jazzy` |
+| PC side | `launch/radar_pc.launch.py` (`mode:=dds`), `scripts/run_pc.sh --dds [--peer IP] [--domain N]`, `scripts/common_pc.sh` (`ros_dds_subnet`, `warn_if_wsl_nat`) | only `obstacle_monitor` (+ RViz2); SUBNET discovery; NO DATA after 4.5 s; read-only warning when WSL2 is in NAT mode |
+
+**Data semantics on the DDS path.** `/scan` keeps the 11 slots and geometry; valid ranges are exactly
+`distance_mm / 1000`; invalid slots are NaN (PROJECT01 encoding: the URS RPC carries only valid/invalid). The stamp
+is the first ping time on the board's clock (`receive time − age_ms`). `/radar/scan_info` uses the receiver's keys,
+so the PC's CSV joins it (scan_id = node request id, session `board-<UTC>`, failure_reason `invalid`). The TF parent
+of `radar_link` is `radar_base` (PROJECT01); the WebSocket receiver uses `base_link`, so the two PC paths must not
+run in one domain at the same time.
+
+**Resource cost on the MCU.** Flash 105,792 B (+7,120 B), RAM 42,960 B (+3,028 B, 16 % of 256 KiB);
+compiler warnings unchanged (the same 2 come from `Arduino_HardwareServo`).
+
+**Findings from the investigation.** Same PC and board subnet (wired 192.168.0.31, board Wi-Fi 192.168.0.194), but
+WSL2 runs in NAT mode and the Ethernet profile is Public: board-to-PC DDS needs mirrored networking and firewall rules
+(user actions, described in README §11). Fast DDS is the RMW on both sides. In 30 s runs on WSL, timer-driven test
+senders (PROJECT01's mock and PROJECT02's Python mock) occasionally paused about 3 s; recorded send times showed the
+pause in the sender, while DDS delivered every published sample within 1 ms (Reliable and Best Effort, SUBNET and
+LOCALHOST). The cause was not determined; the DDS-mode timeout of 4.5 s tolerates one lost scan.
+
+**Not done / limits.** The board image was not built (Docker engine not running on the PC, board offline); the sketch
+was compiled, not flashed; no real board-to-PC DDS traffic was observed. The detailed failure reasons are not
+carried over DDS. RViz's link label shows the node ↔ MCU link, not the Wi-Fi link (a lost Wi-Fi link appears as
+NO DATA after the timeout).

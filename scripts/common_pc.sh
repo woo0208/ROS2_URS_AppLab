@@ -25,3 +25,34 @@ ros_local_only() {
   export ROS_AUTOMATIC_DISCOVERY_RANGE="${RADAR_DDS_RANGE:-LOCALHOST}"
   unset ROS_LOCALHOST_ONLY || true
 }
+
+# DDS mode: /scan comes from the board's radar_node over Wi-Fi, so discovery must reach the subnet.
+# Same defaults as the board's docker-compose.yml (PROJECT01): domain 0, Fast DDS, SUBNET.
+ros_dds_subnet() {
+  export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-0}"
+  export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
+  export ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
+  export ROS_STATIC_PEERS="${ROS_STATIC_PEERS:-}"
+  unset ROS_LOCALHOST_ONLY || true
+}
+
+# Read-only check: under WSL2's default NAT networking the board cannot reach this Linux, so DDS
+# from the UNO Q will not arrive. Prints what to change; never changes anything itself.
+warn_if_wsl_nat() {
+  grep -qi microsoft /proc/version 2>/dev/null || return 0
+  local lan
+  # Ignore lo (WSL puts its DNS tunnel address 10.255.255.254 there) and the NAT range 172.16/12.
+  lan=$(ip -4 -o addr show scope global 2>/dev/null | awk '$2 != "lo" {print $4}' |
+        grep -Ev '^(172\.(1[6-9]|2[0-9]|3[01])\.)' | head -n1 || true)
+  if [ -z "$lan" ]; then
+    cat >&2 <<'MSG'
+WARNING: WSL2 runs in NAT mode (no LAN address in this Linux). DDS packets from the UNO Q cannot reach it.
+  1. In Windows, add to %UserProfile%\.wslconfig:   [wsl2]   networkingMode=mirrored
+  2. PowerShell: wsl --shutdown, then reopen this terminal (needs Windows 11 22H2 or newer).
+  3. Allow inbound UDP for DDS (Windows / Hyper-V firewall), or use a Private network profile.
+  If multicast is filtered on the Wi-Fi, also pass --peer <UNO-Q-IP> (ROS_STATIC_PEERS).
+MSG
+  else
+    info "WSL2 has a LAN address ($lan): mirrored networking looks active"
+  fi
+}

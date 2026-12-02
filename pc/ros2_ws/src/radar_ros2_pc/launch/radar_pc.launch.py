@@ -3,12 +3,16 @@
   ros2 launch radar_ros2_pc radar_pc.launch.py board_host:=192.168.0.194
   ros2 launch radar_ros2_pc radar_pc.launch.py mode:=mock mock_scenario:=demo
   ros2 launch radar_ros2_pc radar_pc.launch.py mode:=replay replay_file:=/path/powered_capture_2_long.json
+  ros2 launch radar_ros2_pc radar_pc.launch.py mode:=dds
   ros2 launch radar_ros2_pc radar_pc.launch.py rviz:=false csv_output_dir:=/tmp/radar
 
 mode:=live    the C++ receiver connects to the UNO Q App at ws://board_host:board_port/radar
 mode:=mock    a local mock server (same protocol, synthetic scans) replaces the board
 mode:=replay  a local server replays RECORDED board scans (same protocol, labeled as replay)
-Both production nodes (radar_ws_receiver, obstacle_monitor) are C++/rclcpp; this file is configuration.
+mode:=dds     no receiver: the board's C++ radar_node publishes /scan (+ scan_info, link status,
+              /tf_static radar_base -> radar_link) over Wi-Fi/DDS; the PC runs the analysis and RViz2.
+              The DDS environment (domain, SUBNET discovery, static peers) comes from scripts/run_pc.sh.
+All production nodes are C++/rclcpp; this file is configuration.
 """
 
 import os
@@ -28,8 +32,8 @@ def _setup(context):
     share = get_package_share_directory("radar_ros2_pc")
     get = lambda name: LaunchConfiguration(name).perform(context)  # noqa: E731
     mode = get("mode")
-    if mode not in ("live", "mock", "replay"):
-        raise RuntimeError(f"mode must be 'live', 'mock' or 'replay', got {mode!r}")
+    if mode not in ("live", "mock", "replay", "dds"):
+        raise RuntimeError(f"mode must be 'live', 'mock', 'replay' or 'dds', got {mode!r}")
     params_file = get("params_file") or os.path.join(share, "config", "radar_pc.yaml")
     local = mode in ("mock", "replay")
     host = "127.0.0.1" if local else get("board_host")
@@ -45,6 +49,20 @@ def _setup(context):
         monitor_overrides["csv_output_dir"] = get("csv_output_dir")
     if get("csv_enabled"):
         monitor_overrides["csv_enabled"] = _truthy(get("csv_enabled"))
+
+    if mode == "dds":
+        # Best Effort over Wi-Fi: allow one lost scan (~1.3 s) more before expiring the view.
+        monitor_overrides["scan_timeout_s"] = float(get("dds_scan_timeout_s"))
+        actions = [LogInfo(msg="radar_ros2_pc: mode=dds, /scan from the board's radar_node over DDS "
+                               f"(ROS_DOMAIN_ID={os.environ.get('ROS_DOMAIN_ID', '0')}, "
+                               f"discovery {os.environ.get('ROS_AUTOMATIC_DISCOVERY_RANGE', 'default')}, "
+                               f"static peers '{os.environ.get('ROS_STATIC_PEERS', '')}')"),
+                   Node(package="radar_ros2_pc", executable="obstacle_monitor", name="obstacle_monitor",
+                        output="screen", parameters=[params_file, monitor_overrides])]
+        if _truthy(get("rviz")):
+            actions.append(Node(package="rviz2", executable="rviz2", name="rviz2", output="log",
+                                arguments=["-d", os.path.join(share, "rviz", "radar.rviz")]))
+        return actions
 
     actions = [LogInfo(msg=f"radar_ros2_pc: mode={mode} stream=ws://{host or '<params board_host>'}:{port}/radar")]
     if mode == "mock":
@@ -76,7 +94,9 @@ def _setup(context):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument("mode", default_value="live", description="live | mock | replay"),
+        DeclareLaunchArgument("mode", default_value="live", description="live | mock | replay | dds"),
+        DeclareLaunchArgument("dds_scan_timeout_s", default_value="4.5",
+                              description="mode:=dds only: no /scan for this long -> NO DATA"),
         DeclareLaunchArgument("board_host", default_value="", description="UNO Q IP (empty: value in params file)"),
         DeclareLaunchArgument("board_port", default_value="8765"),
         DeclareLaunchArgument("mock_port", default_value="18765", description="local port for mock/replay"),

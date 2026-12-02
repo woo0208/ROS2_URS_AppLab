@@ -90,6 +90,7 @@ if(BUILD_TESTING)
   add_launch_test(test/test_reconnect.launch.py TARGET test_reconnect TIMEOUT 120)
   add_launch_test(test/test_replay.launch.py TARGET test_replay TIMEOUT 120)
   add_launch_test(test/test_launch_file.launch.py TARGET test_launch_file TIMEOUT 120)
+  add_launch_test(test/test_launch_dds.launch.py TARGET test_launch_dds TIMEOUT 120)
 endif()
 
 ament_package()

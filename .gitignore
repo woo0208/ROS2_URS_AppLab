@@ -7,3 +7,8 @@ pc/ros2_ws/log/
 pc/data/
 __pycache__/
 *.pyc
+# board-side ROS 2 workspace outputs and CSV
+board/ros2_ws/build/
+board/ros2_ws/install/
+board/ros2_ws/log/
+board/data/

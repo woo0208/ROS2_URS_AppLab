@@ -4,12 +4,14 @@
 #   bash scripts/run_pc.sh --mock [--scenario demo]      # synthetic data, no hardware needed
 #   bash scripts/run_pc.sh --replay docs/evidence/powered_capture_2_long.json [--replay-speed 1] [--replay-loop]
 #                                                         # RECORDED board data, labeled as replay in RViz2/CSV
+#   bash scripts/run_pc.sh --dds [--peer 192.168.0.194] [--domain 0]
+#                                                         # /scan from the board's radar_node over Wi-Fi/DDS
 # Options: --port N, --no-rviz, --csv-dir DIR, --scenario NAME, --faults LIST, extra args go to ros2 launch.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common_pc.sh"
 
 MODE=live HOST="${RADAR_BOARD_HOST:-}" PORT=8765 RVIZ=true CSV_DIR="${RADAR_CSV_DIR:-$REPO_DIR/pc/data}" SCENARIO=demo FAULTS=""
-REPLAY_FILE="" REPLAY_SPEED=1.0 REPLAY_LOOP=false
+REPLAY_FILE="" REPLAY_SPEED=1.0 REPLAY_LOOP=false PEERS=""
 EXTRA=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -23,14 +25,25 @@ while [ $# -gt 0 ]; do
     --replay) MODE=replay; REPLAY_FILE="$2"; shift ;;
     --replay-speed) REPLAY_SPEED="$2"; shift ;;
     --replay-loop) REPLAY_LOOP=true ;;
-    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    --dds) MODE=dds ;;
+    --peer) PEERS="${PEERS:+$PEERS;}$2"; shift ;;
+    --domain) export ROS_DOMAIN_ID="$2"; shift ;;
+    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
     *) EXTRA+=("$1") ;;
   esac
   shift
 done
 
 source_ws
-ros_local_only
+if [ "$MODE" = dds ]; then
+  [ -n "$PEERS" ] && export ROS_STATIC_PEERS="$PEERS"
+  ros_dds_subnet
+  warn_if_wsl_nat
+  info "DDS: ROS_DOMAIN_ID=$ROS_DOMAIN_ID RMW=$RMW_IMPLEMENTATION ROS_STATIC_PEERS='$ROS_STATIC_PEERS'"
+  info "Board side: bash scripts/board_ros2.sh run   (UNO Q, App running, same domain)"
+else
+  ros_local_only
+fi
 if [ "$RVIZ" = true ] && [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
   echo "WARNING: no DISPLAY/WAYLAND_DISPLAY (WSLg not active?). Starting without RViz2." >&2
   RVIZ=false

@@ -1,7 +1,8 @@
 # radar-ros2 protocols
 
 Two links: **MCU ↔ Linux** (Arduino Router Bridge, MessagePack RPC over the internal UART) and
-**Linux → PC** (WebSocket, JSON text frames, schema `radar-ros2.scan` version 1).
+**Linux → PC**, either over a WebSocket (JSON text frames, schema `radar-ros2.scan` version 1, §2–3)
+or as ROS 2 topics over Wi-Fi/DDS from the board-side ROS 2 node (§4). Both PC paths can run at the same time.
 
 ## 1. Bridge (MCU ↔ Linux)
 
@@ -102,3 +103,44 @@ The hello message is checked too (`check_hello`): a schema version or geometry t
 is logged as an error and reported as `hello_compatible=false` in `/diagnostics`; the connection stays open and each
 scan is still validated on its own. `/radar/scan_info` gained one key, `server` (the hello's `server` string), which
 `obstacle_monitor` uses to label mock and replayed data; all other keys keep their order and format.
+
+## 4. URS RPC (MCU ↔ board-side ROS 2 node) and the DDS topics
+
+Added 2026-12-02 for the DDS path. The firmware serves PROJECT01's polling protocol **in addition** to the
+notifications of §1, so PROJECT01's C++ `radar_node` (`board/ros2_ws/src/ultrasonic_radar`) reads it without changes.
+Wire format: `sketch/urs_protocol.hpp` (PROJECT01 `radar_protocol.hpp`, unchanged); MCU side: `sketch/urs_rpc.hpp`
+(`urs::ScanSnapshotServer`); Linux side: `router_client.cpp` + `scan_data.cpp`, through `/var/run/arduino-router.sock`.
+
+| Direction | Verb | Name | Arguments / return |
+| --- | --- | --- | --- |
+| Linux → MCU | call | `urs_radar_scan` | `id` → 10 × uint32: version (1), status (0 pending, 1 ready, 2 busy, 3 servo_fault), id, width_deg (150), step_deg (15), count (11), first_tick_ms, sweep_ms, period_ms, age_ms |
+| Linux → MCU | call | `urs_radar_read` | `id, first` → 25 × int32: record count (0 = stale ID), then ≤ 4 × (id, sample_index, angle_deg, range_mm, valid 0/1, offset_ms) |
+
+Semantics on this firmware (the MCU scans on its own; PROJECT01's MCU started one scan per ID):
+
+- `id = 0` is the firmware probe: always `busy` with the geometry (`radar_node --check-firmware` prints
+  `150 deg / 15 deg / 11 samples`). Without a servo every reply is `servo_fault`.
+- A new `id` is bound to the newest completed scan that has not been served yet, or waits (`pending`) for the next one.
+  That scan is frozen until the next `id`, so the reads of one scan stay consistent, a scan is never served twice,
+  and none is skipped while the node keeps up with the ~1.3 s period.
+- `range_mm` = distance if the status is ok, otherwise 0 with `valid = 0`; the node publishes NaN for those slots
+  (PROJECT01 encoding). The detailed failure reasons are only in the notification path (§1/§3).
+- `sweep_ms` is raised to `last offset + 1` if necessary (PROJECT01 requires every offset < sweep); an unknown first
+  `period_ms` is reported as `sweep_ms`, as PROJECT01 did.
+- Replies stay below the Bridge's 256-byte limit (designed for PROJECT01). The handlers run in the sketch's main loop
+  (`Bridge.provide_safe`). The routes `urs_radar_*` (provided by the MCU) and `radar_*` (registered by the App's
+  Python) are different, so the router accepts both; a second client may not register the same route
+  (`Route already exists`).
+
+Topics from the board-side `radar_node` (host network in Docker; defaults domain 0, `rmw_fastrtps_cpp`, discovery
+`SUBNET`, optional `ROS_STATIC_PEERS`):
+
+| Topic | Type | QoS | Content |
+| --- | --- | --- | --- |
+| `/scan` | `sensor_msgs/msg/LaserScan` | SensorDataQoS (Best Effort) | 11 slots, frame `radar_link`, −75…+75°/15°, stamp = first ping (receive time − MCU age), invalid = NaN |
+| `/tf_static` | `tf2_msgs/msg/TFMessage` | Transient Local | `radar_base → radar_link` (identity) |
+| `/radar/scan_info` | `diagnostic_msgs/msg/DiagnosticArray` | Reliable, depth 50 | same keys and order as §3's receiver: scan_id (request id), session_id `board-<UTC>`, complete 1, valid_count, sample_count, failure_reasons (`invalid` per invalid slot), distance_mm, sweep_ms, period_ms, server; mcu_scan_id, echo_us, linux_time empty |
+| `/radar/connection_status` | `std_msgs/msg/String` | Reliable, Transient Local | `CONNECTING` / `CONNECTED` / `DISCONNECTED` for the node ↔ MCU link (DISCONNECTED after `link_timeout_ms` = 3 s without an RPC answer) |
+
+The PC's `obstacle_monitor` consumes these unchanged (`run_pc.sh --dds`). Do not run the PC WebSocket receiver in the
+same ROS domain at the same time: it would publish a second `/scan` and a second parent for `radar_link`.
