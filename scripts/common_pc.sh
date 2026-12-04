@@ -1,6 +1,9 @@
 # Shared helpers for the external-PC scripts (sourced, not executed).
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WS_DIR="$REPO_DIR/pc/ros2_ws"
+# The board-side package (ultrasonic_radar: radar_node + mcu_sim) is built on the PC too, for
+# --mock / --replay and the tests. It is the same source the UNO Q's Docker image builds.
+BOARD_SRC="$REPO_DIR/board/ros2_ws/src"
 ROS_DISTRO_EXPECTED=jazzy
 
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -17,17 +20,28 @@ source_ws() {
   source_ros
   [ -f "$WS_DIR/install/setup.bash" ] || die "Workspace not built. Run: bash scripts/build_pc.sh"
   set +u; source "$WS_DIR/install/setup.bash"; set -u
+  [ -x "$WS_DIR/install/ultrasonic_radar/lib/ultrasonic_radar/radar_node" ] ||
+    die "Board package missing from the workspace (built before the DDS-only change?). Run: bash scripts/build_pc.sh --clean"
 }
 
-# Keep ROS 2 (DDS) traffic inside the PC: sensor data reaches the PC over the WebSocket stream,
-# so DDS never needs Wi-Fi. Set RADAR_DDS_RANGE=SUBNET only if other machines must see the topics.
+# colcon in pc/ros2_ws over both source trees: pc/ros2_ws/src (radar_ros2_pc) + board/ros2_ws/src.
+colcon_pc() {
+  command -v colcon >/dev/null || die "colcon missing. Run: bash scripts/setup_pc.sh"
+  [ -f /usr/include/msgpack.hpp ] || die "msgpack-cxx headers missing (libmsgpack-cxx-dev). Run: bash scripts/setup_pc.sh"
+  (cd "$WS_DIR" && colcon "$@")
+}
+COLCON_PATHS=(--base-paths "$WS_DIR/src" "$BOARD_SRC")
+
+# mock / replay: the simulated board runs on this PC, so DDS stays inside it. Simulated data never
+# reaches the LAN and never mixes with a real UNO Q on the same domain.
 ros_local_only() {
-  export ROS_AUTOMATIC_DISCOVERY_RANGE="${RADAR_DDS_RANGE:-LOCALHOST}"
+  export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+  export ROS_STATIC_PEERS=
   unset ROS_LOCALHOST_ONLY || true
 }
 
-# DDS mode: /scan comes from the board's radar_node over Wi-Fi, so discovery must reach the subnet.
-# Same defaults as the board's docker-compose.yml (PROJECT01): domain 0, Fast DDS, SUBNET.
+# Live board: /scan comes from the UNO Q's radar_node over Wi-Fi, so discovery must reach the subnet.
+# Same defaults as board/docker-compose.yml (PROJECT01): domain 0, Fast DDS, SUBNET.
 ros_dds_subnet() {
   export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-0}"
   export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"

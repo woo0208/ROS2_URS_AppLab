@@ -27,8 +27,6 @@ constexpr uint32_t kEchoWidthTimeoutUs = 15000;  // ECHO HIGH width (2000 mm nee
 constexpr uint32_t kSettleMs = 65;         // after a 15 deg step before pinging
 constexpr uint32_t kReturnMs = 450;        // after returning from +75 deg to -75 deg
 constexpr uint32_t kPingIntervalMs = 85;   // HC-SR04 needs > 60 ms between triggers
-constexpr uint32_t kHeartbeatMs = 1000;
-constexpr uint32_t kServoFaultScanMs = 1400;  // pace of all-fault scans when the servo is missing
 
 // --- Servo calibration ---
 constexpr int kServoMinUs = 1000;

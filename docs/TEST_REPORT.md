@@ -6,6 +6,11 @@ Date: 2026-12-01. Board: Arduino UNO Q (`arduino,imola`), Debian, arduino-app-cl
 Status vocabulary: **IMPLEMENTED**, **BUILD VERIFIED**, **MOCK VERIFIED**, **HARDWARE VERIFIED**,
 **NETWORK VERIFIED**, **GUI VERIFIED**, **NOT TESTED**, **FAILED**. Only things that were actually executed are marked verified.
 
+> **Current state: §10 (2026-12-02), DDS only.** The WebSocket path and the tools of §1–§9 that belonged to it
+> (`test_board.sh`, `capture_live.sh`, `verify_pc_on_board.sh`, `test_dds.sh`, the PC receiver and its tests) were
+> removed. Their results below stay as the record of what was run at the time. **The DDS path has not been tested
+> with the real board and Wi-Fi** (§10.3).
+
 > Sections 1–7 are the results of the **original** implementation (Python receiver), kept unchanged as the record of
 > the live hardware session. **Section 8** covers the C++ migration and RViz2 redesign of the same day; it was verified
 > with builds, mock data, recorded hardware data and RViz2 under WSLg only. **LIVE HARDWARE NOT RETESTED** after the
@@ -406,4 +411,64 @@ ros2 topic hz /scan                                  # ~0.76 Hz
 Success criteria: no NAT warning; `/scan` from `radar_node` at ~0.76 Hz with 11 slots; `scan_info` and link status
 CONNECTED in RViz2, `Global Status: Ok`; real objects at the right place (a hand ~0.4 m straight ahead → point just above
 the sensor, `DANGER`); the App's WebSocket stream (`curl http://192.168.0.194:8765/health`) still answering at the same
-time; PC CSV with `session_id board-…`; Ctrl-C / `docker compose` stop end cleanly.
+time; PC CSV with `session_id board-…`; Ctrl-C / `docker compose` stop end cleanly. (Superseded by §10.3: the
+WebSocket stream no longer exists.)
+
+## 10. Stage I: WebSocket removed, DDS only (2026-12-02)
+
+Branch `feature/dds-only` (from the checkpoint commit `c9e7614`). Same PC as §8/§9 (WSL2 Ubuntu 24.04, ROS 2 Jazzy,
+Fast DDS). **HC-SR04, SG90 and the UNO Q were not touched** (sensor and servo off; nothing flashed, started or
+configured on the board).
+
+### 10.1 Results: **IMPLEMENTED, BUILD VERIFIED, MOCK + RECORDED-DATA VERIFIED (same host), GUI VERIFIED (same host)**
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Sketch compiles | `arduino-cli compile --profile default --warnings all` (copy of `sketch/`, no upload) | OK: **101,540 B flash, 41,296 B RAM**; the same 2 warnings, in `Arduino_HardwareServo::writeMicroseconds` |
+| Clean build | `bash scripts/build_pc.sh --clean` (both packages, `-Wall -Wextra -Wpedantic`) | OK, **0 warnings** |
+| All tests | `bash scripts/test_pc.sh` | **12/12 suites, 58 test cases, 0 failures** (`docs/evidence/dds_only/test_pc_summary.txt`) |
+| — board package | CTest | 4/4: `radar_unit`, `radar_mock_pipeline` (PROJECT01), `urs_rpc_unit`, `urs_replay_pipeline` (45 recorded scans through `mcu_sim` at 8×: all in order, values identical, 6 invalid slots NaN, board CSV 11 rows per scan) |
+| — `test_launch_mock` | `radar_pc.launch.py source:=mock` (demo ×4) | `radar_node` + `obstacle_monitor` run, no `radar_ws_receiver`; `/scan` geometry, invalid slot NaN; SAFE → `APPROACHING` → `DANGER`; markers equal `/scan`; `MOCK` label; no spaces in text markers; one TF parent `radar_base`; link CONNECTED; endpoint QoS (`/scan` Best Effort from `radar_node`, monitor subscribes Best Effort; link Reliable + Transient Local; `scan_info` and markers Reliable); CSV: `board-mock-` session, invalid = empty + `invalid`, ids increasing and unique, no `metadata_missing` |
+| — `test_replay` | `radar_pc.launch.py source:=replay` with `sim/recorded_capture2.urs.txt` (×4), **Fast DDS UDPv4 only, SUBNET** | ≥ 40 of 45 recorded scans at the PC in order with identical values; `scan_info` per scan with the recorded mm and `invalid` markers, `board-replay-` session, `REPLAY` server; markers equal valid samples; `RECORDED` label; one TF parent; PC CSV holds the recorded values |
+| — `test_reconnect` | `mcu_sim --drop-after 8 --down-time 4` + `radar_node` (`link_timeout_ms` 1000) + monitor | link `CONNECTED → DISCONNECTED` after ~1 s, monitor `UNKNOWN` + `NO DATA`, no stale points; `radar_node` reconnects by itself (`CONNECTED`), `/scan` resumes; two outage cycles in 16 s |
+| — `test_launch_dds` | `radar_pc.launch.py` (default `source:=board`) | only `obstacle_monitor`, no `/scan` publisher on the PC, `scan_timeout_s` 4.5 |
+| One-command smoke | `run_pc.sh --mock`, `--replay docs/evidence/powered_capture_1.json` (auto-converted, 10/10 scans, 110 CSV rows, `board-replay-…`), live mode without a board (NAT warning, SUBNET), `--host` (stops with an explanation) | all as expected; Ctrl-C: every process `finished cleanly` |
+| GUI | `run_pc.sh --mock` and `--replay docs/evidence/powered_capture_2_long.json` with RViz2 (WSLg) | `Global Status: Ok`, points, 10-scan trail, nearest ring, approach arrow, `DANGER 0.35 m @ +0 deg` / `DANGER 0.41 m @ +60 deg` (left side = +Y, correct), `link CONNECTED`, `MOCK DATA` / `RECORDED REPLAY`; 0 QoS warnings; clean shutdown (`docs/evidence/rviz/rviz_dds_only_mock.png`, `rviz_dds_only_replay.png`) |
+| Recorded data unchanged | `scripts/capture_to_urs.py docs/evidence/powered_capture_2_long.json` | identical to the committed `sim/recorded_capture2.urs.txt` (except the generator name in the header) |
+
+Fixed during the stage: `mcu_sim` counted the scans made during an outage towards the next one, so the second
+outage began at once (`test_reconnect` failed: no scan after the outage); `capture_to_urs.py` did not accept
+single-scan captures; an XML comment with `--` made `package.xml` invalid.
+
+Observation, not reproduced: in the first GUI run one screenshot (mock, ~21 s after start) showed only the static
+guides, without points or status text, although the monitor was publishing at that time (risk changes in its log, no
+RViz warnings). The screenshots inspected afterwards (two of mock at 16 s and 22 s in a new run, one of replay) were
+complete. Cause not determined (possibly a stale WSLg capture).
+
+### 10.2 What the tests do not cover
+
+Only the PC was used. The simulated MCU runs the firmware's `urs_rpc.hpp` but not the sketch's scan state machine,
+servo or sensor; the Arduino Router is replaced by `mcu_sim`'s socket; DDS ran over loopback UDP, not Wi-Fi;
+WSL2 networking and the Windows firewall were not involved.
+
+### 10.3 Physical verification: **NOT TESTED** (separate item)
+
+Prerequisites (user actions): WSL mirrored networking, DDS UDP allowed in the Windows/Hyper-V firewall (the profile is
+Public), App started once with **Run** (flashes the sketch without notifications). Then:
+
+```bash
+# UNO Q, from the App folder
+bash scripts/board_ros2.sh test && bash scripts/board_ros2.sh build
+bash scripts/board_ros2.sh check-firmware            # expect: Firmware RPC OK: 150 deg / 15 deg / 11 samples
+bash scripts/board_ros2.sh run --ros-args -p csv_path:=/data/radar.csv
+# PC
+bash scripts/run_pc.sh                               # or --peer 192.168.0.194 if discovery fails
+ros2 topic info -v /scan                             # publisher radar_node (BEST_EFFORT), subscriber obstacle_monitor
+ros2 topic hz /scan                                  # ~0.76 Hz
+```
+
+Success criteria: no NAT warning; `/scan` from `radar_node` at ~0.76 Hz with 11 slots; link `CONNECTED` and
+`Global Status: Ok` in RViz2; real objects at the right place (a hand ~0.4 m straight ahead → point just above the
+sensor, `DANGER`); `arduino-app-cli app logs` shows no Bridge errors; PC CSV with `session_id board-<UTC>`; stopping
+the App gives `DISCONNECTED` and starting it again `CONNECTED` without restarting `radar_node`; Ctrl-C /
+`docker compose` stop end cleanly.

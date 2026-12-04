@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# PROJECT02 펌웨어 에뮬레이션(fake_router --urs, 녹화 실측 스캔) -> radar_node -> /scan 검증.
-#   test_urs_pipeline.sh RADAR_NODE FAKE_ROUTER CHECKER REPLAY.txt
+# PROJECT02 MCU 시뮬레이터(mcu_sim: 펌웨어의 urs_rpc.hpp, 녹화 실측 스캔) -> radar_node -> /scan 검증.
+#   test_urs_pipeline.sh RADAR_NODE MCU_SIM CHECKER REPLAY.txt
 set -euo pipefail
 node=$1
 router=$2

@@ -1,5 +1,5 @@
-// obstacle_monitor: subscribes to /scan and the receiver's per-scan metadata, computes risk and
-// approach, publishes RViz markers and alert topics, and logs raw + summary CSV files.
+// obstacle_monitor: subscribes to /scan and the board radar_node's per-scan metadata (/radar/scan_info)
+// and computes risk and approach, publishes RViz markers and alert topics, and logs raw + summary CSV.
 
 #include <cctype>
 #include <chrono>
@@ -125,7 +125,7 @@ public:
     style_.warning_m = p.warning_distance_m;
     style_.history_size = p.history_size;
     style_.show_rays = declare_parameter("show_diagnostic_rays", false);
-    // Empty: derived from the hello "server" string forwarded in /radar/scan_info (MOCK / REPLAY).
+    // Empty: derived from the "server" string in /radar/scan_info (radar_node source:=MOCK / REPLAY).
     source_label_param_ = declare_parameter("source_label", std::string(""));
     style_.source_label = source_label_param_;
 
@@ -243,7 +243,7 @@ private:
 
   void on_connection(const std::string &state) {
     if (state == connection_) return;
-    RCLCPP_INFO(get_logger(), "Receiver connection: %s -> %s", connection_.c_str(), state.c_str());
+    RCLCPP_INFO(get_logger(), "Board link (radar_node <-> MCU): %s -> %s", connection_.c_str(), state.c_str());
     connection_ = state;
     if (state != "CONNECTED" && !expired_) {
       expire("connection " + state);

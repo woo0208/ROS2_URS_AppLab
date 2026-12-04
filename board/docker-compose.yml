@@ -1,5 +1,5 @@
 # UNO Q Debian: board-side ROS 2 Jazzy /scan publisher (PROJECT01 radar_node) for the external PC over
-# Wi-Fi/DDS. Use it through scripts/board_ros2.sh. The App Lab App (sketch + WebSocket) keeps running.
+# Wi-Fi/DDS. Use it through scripts/board_ros2.sh while the App runs in App Lab (it keeps the MCU sketch running).
 x-radar-common: &radar-common
   # Own image name: an existing PROJECT01 image (ros2-urs:jazzy) on the board is left untouched.
   image: radar-ros2-board:jazzy

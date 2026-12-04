@@ -1,8 +1,13 @@
 # radar-ros2 project report
 
-UNO Q ultrasonic radar → Wi-Fi WebSocket stream → ROS 2 Jazzy on an external PC → obstacle risk, approach
-alerts, 10-scan history, CSV and RViz2. All paths are relative to the App folder `~/ArduinoApps/radar-ros2`.
+UNO Q ultrasonic radar → ROS 2 Jazzy `/scan` published on the board → Wi-Fi/DDS → external PC → obstacle risk,
+approach alerts, 10-scan history, CSV and RViz2. All paths are relative to the App folder `~/ArduinoApps/radar-ros2`.
 Verification evidence is in [TEST_REPORT.md](TEST_REPORT.md) and `docs/evidence/`.
+
+> **Current state (2026-12-02, §20): DDS is the only transport.** The WebSocket path (App Python stream server, PC
+> `radar_ws_receiver`, Bridge notifications) was removed. Sections 3–8 and 18 describe that earlier architecture and
+> are kept as the project record; where they differ, §19 and §20 apply. The analysis, RViz2 design and CSV (§9–§13)
+> are unchanged. **The DDS path has not been tested with the real board and Wi-Fi.**
 
 > **Update 2026-12-01 (evening): C++ migration and RViz2 redesign.** The PC's WebSocket receiver / `/scan`
 > publisher is now a C++17 `rclcpp` node (§8, §18); the Python receiver was removed after the C++ replacement passed
@@ -453,7 +458,7 @@ compiler warnings unchanged (the same 2 come from `Arduino_HardwareServo`).
 
 **Findings from the investigation.** Same PC and board subnet (wired 192.168.0.31, board Wi-Fi 192.168.0.194), but
 WSL2 runs in NAT mode and the Ethernet profile is Public: board-to-PC DDS needs mirrored networking and firewall rules
-(user actions, described in README §11). Fast DDS is the RMW on both sides. In 30 s runs on WSL, timer-driven test
+(user actions, described in README §3.2). Fast DDS is the RMW on both sides. In 30 s runs on WSL, timer-driven test
 senders (PROJECT01's mock and PROJECT02's Python mock) occasionally paused about 3 s; recorded send times showed the
 pause in the sender, while DDS delivered every published sample within 1 ms (Reliable and Best Effort, SUBNET and
 LOCALHOST). The cause was not determined; the DDS-mode timeout of 4.5 s tolerates one lost scan.
@@ -462,3 +467,47 @@ LOCALHOST). The cause was not determined; the DDS-mode timeout of 4.5 s tolerate
 was compiled, not flashed; no real board-to-PC DDS traffic was observed. The detailed failure reasons are not
 carried over DDS. RViz's link label shows the node ↔ MCU link, not the Wi-Fi link (a lost Wi-Fi link appears as
 NO DATA after the timeout).
+
+## 20. WebSocket removed: DDS as the only transport (2026-12-02)
+
+**Goal (user decision).** "웹소켓 지우고 전부 DDS로": remove the WebSocket path entirely and use the board-side
+`radar_node` over DDS for everything, including mock and replay. Work is on branch `feature/dds-only`, based on the
+checkpoint commit `c9e7614` (both paths), so the removal can be reverted.
+
+**Removed.** App Python stream server and scan assembler (`python/stream_server.py`, `scan_assembler.py`,
+`radar_protocol.py`; `python/main.py` now only calls `App.run()`, as in PROJECT01); the sketch's Bridge notifications,
+heartbeat and `radar_get_config` (the sketch only serves URS RPC); the PC receiver (`radar_ws_receiver`, WebSocket
+client, schema validator, LaserScan conversion, Boost.Beast/JSON dependency); the Python mock and replay WebSocket
+servers; their tests and the golden-master fixture; the board-side Python tests and the WebSocket capture tools
+(`test_board.sh`, `capture_live.sh`, `verify_pc_on_board.sh`); `test_dds.sh` (merged into `test_pc.sh`); port 8765
+in `app.yaml`. Hardware recordings that existed only as test fixtures were moved to `docs/evidence/`
+(`board_live_capture_20261201.json`, `board_assembler_scan.json`); no evidence was deleted.
+
+**New or changed.**
+
+| Unit | File | Role |
+| --- | --- | --- |
+| sketch | `sketch/sketch.ino:97` (`record_sample`), `:102` (`finish_scan`), `:111`, `:163`–`164` | scans feed only `urs::ScanSnapshotServer`; the two URS RPCs are the only routes. Without a servo nothing is measured and `urs_radar_scan` answers `servo_fault` (`:115`) |
+| `mcu_sim` | `board/ros2_ws/src/ultrasonic_radar/src/mcu_sim.cpp:77` (`SimulatedMcu`), `:99` (`advance`), `:153` (`main`) | simulated MCU behind a Router-like Unix socket, answering with the firmware's own `urs_rpc.hpp`; scans from `*.urs.txt` at recorded timing × speed, loop, Router outage (`--drop-after`, `--down-time`), clean exit on SIGINT/SIGTERM |
+| `radar_node` | `radar_node.cpp:93`, `:111` | parameter `source` (`MOCK` / `REPLAY`): `server` text and `session_id` `board-<source>-<UTC>`, so simulated data are labeled on the PC |
+| launch | `pc/ros2_ws/src/radar_ros2_pc/launch/radar_pc.launch.py:33` (`_simulated_board`), `:60` | `source:=board` (default: monitor + RViz2 only), `source:=mock` / `source:=replay` (mcu_sim + the board's `radar_node` on the PC, then the same DDS topics) |
+| scripts | `scripts/run_pc.sh`, `common_pc.sh`, `build_pc.sh`, `test_pc.sh`, `setup_pc.sh`, `capture_to_urs.py` | one workspace `pc/ros2_ws` builds `radar_ros2_pc` and `ultrasonic_radar`; live = SUBNET discovery, mock/replay = LOCALHOST; `--replay` converts capture JSON; `--host` stops with an explanation |
+| config | `config/radar_pc.yaml` | receiver section removed; `scan_timeout_s` 4.5 s by default (Best Effort over Wi-Fi) |
+
+**Data semantics, now for all modes.** Invalid slots are `NaN` in `/scan` (previously `+inf` / `-inf` / `NaN` by
+reason on the WebSocket path) and `failure_reason=invalid` in the CSV; the MCU's detailed reasons and `echo_us` no
+longer leave the MCU. `scan_id` is `radar_node`'s request id. The only TF parent of `radar_link` is `radar_base`;
+`base_link` and the launch argument `tf_parent_frame` are gone. The demo data were exported once from the former
+mock's `demo` scenario (`sim/demo.urs.txt`); the other synthetic scenarios and the protocol-fault injection of the
+old mock were specific to the WebSocket schema and were dropped.
+
+**Resource cost on the MCU.** Flash 101,540 B, RAM 41,296 B (both paths: 105,792 B / 42,960 B; WebSocket only:
+98,672 B / 39,932 B). The same 2 warnings from `Arduino_HardwareServo`.
+
+**Defect found while testing.** `mcu_sim` released the scans of a whole outage at once on the first request after
+it and counted them towards the next outage, so the next outage started immediately (seen as `test_reconnect`
+failure: no scan after the outage). Fixed: the backlog is consumed before the next outage is scheduled.
+
+**Not done / limits.** Live hardware not tested (sensor and servo off; sketch compiled, not flashed; board image not
+built; no board-to-PC Wi-Fi DDS). New live recordings for replay: `ros2 bag record` of the DDS topics (README §4); a
+converter from bag or CSV to `*.urs.txt` does not exist.

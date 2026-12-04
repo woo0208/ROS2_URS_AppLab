@@ -1,0 +1,29 @@
+# DDS-only branch feature/dds-only, 2026-12-02T09:45:28Z, host: WSL2 Ubuntu 24.04, ROS 2 Jazzy, Fast DDS
+# bash scripts/build_pc.sh --clean && bash scripts/test_pc.sh   (no hardware)
+1/4 Test #1: radar_unit .......................   Passed    0.00 sec
+2/4 Test #2: radar_mock_pipeline ..............   Passed    6.84 sec
+3/4 Test #3: urs_rpc_unit .....................   Passed    0.00 sec
+4/4 Test #4: urs_replay_pipeline ..............   Passed    8.34 sec
+100% tests passed, 0 tests failed out of 4
+1/8 Test #1: test_obstacle_analysis ...........   Passed    0.07 sec
+2/8 Test #2: test_csv_writer ..................   Passed    0.04 sec
+3/8 Test #3: test_marker_builder ..............   Passed    0.03 sec
+4/8 Test #4: test_rviz_config .................   Passed    0.40 sec
+5/8 Test #5: test_launch_mock .................   Passed   13.69 sec
+6/8 Test #6: test_replay ......................   Passed   18.57 sec
+7/8 Test #7: test_reconnect ...................   Passed   16.61 sec
+8/8 Test #8: test_launch_dds ..................   Passed    1.73 sec
+100% tests passed, 0 tests failed out of 8
+Summary: 58 tests, 0 errors, 0 failures, 0 skipped
+[radar-pc] ALL TESTS PASSED
+
+# build warnings (-Wall -Wextra -Wpedantic): 0 in the clean build (build_pc.sh --clean), 0 in the test build
+
+# test_reconnect: router outage every 8 scans for 4 s (mcu_sim --drop-after 8 --down-time 4)
+[INFO] [1796204202.406789073] [obstacle_monitor]: Board link (radar_node <-> MCU): UNKNOWN -> CONNECTED
+[mcu_sim-1] mcu_sim: router outage for 4 s after 8 scans
+[INFO] [1796204205.973305226] [obstacle_monitor]: Board link (radar_node <-> MCU): CONNECTED -> DISCONNECTED
+[INFO] [1796204208.973380988] [obstacle_monitor]: Board link (radar_node <-> MCU): DISCONNECTED -> CONNECTED
+[mcu_sim-1] mcu_sim: router outage for 4 s after 28 scans
+[INFO] [1796204215.469136300] [obstacle_monitor]: Board link (radar_node <-> MCU): CONNECTED -> DISCONNECTED
+[INFO] [1796204218.468947392] [obstacle_monitor]: Board link (radar_node <-> MCU): DISCONNECTED -> CONNECTED

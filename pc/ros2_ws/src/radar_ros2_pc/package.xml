@@ -2,33 +2,29 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>radar_ros2_pc</name>
-  <version>2.0.0</version>
-  <description>External-PC ROS 2 Jazzy side of the UNO Q ultrasonic radar, all production nodes in C++17/rclcpp:
-    WebSocket receiver publishing /scan (Boost.Beast, Boost.JSON), obstacle monitor (risk, approach,
-    10-scan history, CSV, RViz2 markers), RViz2 config, plus Python mock and recorded-data replay servers.</description>
+  <version>3.0.0</version>
+  <description>External-PC ROS 2 Jazzy side of the UNO Q ultrasonic radar (C++17/rclcpp): subscribes to /scan
+    from the board's radar_node over DDS, runs the obstacle monitor (risk, approach, 10-scan history, CSV,
+    RViz2 markers) and starts RViz2. Mock and recorded replay run the board's radar_node against a
+    simulated MCU (ultrasonic_radar mcu_sim), so they use the same DDS path.</description>
   <maintainer email="jwooh0208@gmail.com">radar-ros2 maintainer</maintainer>
   <license>MPL-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
-  <buildtool_depend>ament_cmake_python</buildtool_depend>
 
   <depend>rclcpp</depend>
-  <depend>rcl_interfaces</depend>
   <depend>sensor_msgs</depend>
   <depend>std_msgs</depend>
   <depend>visualization_msgs</depend>
   <depend>diagnostic_msgs</depend>
   <depend>geometry_msgs</depend>
   <depend>builtin_interfaces</depend>
-  <depend>tf2_ros</depend>
-  <!-- Boost.Asio/Beast (headers) and Boost.JSON; apt: libboost-dev libboost-json-dev -->
-  <depend>boost</depend>
 
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>rviz2</exec_depend>
-  <!-- offline tools only (mock_radar_server, replay_radar_server); not used by the production nodes -->
-  <exec_depend>python3-websockets</exec_depend>
+  <!-- board/ros2_ws: radar_node and mcu_sim for mock, replay and the integration tests -->
+  <exec_depend>ultrasonic_radar</exec_depend>
 
   <test_depend>ament_cmake_gtest</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>

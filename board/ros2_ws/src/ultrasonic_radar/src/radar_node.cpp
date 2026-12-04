@@ -11,6 +11,7 @@
 #include <std_msgs/msg/string.hpp>
 #include <tf2_ros/static_transform_broadcaster.hpp>
 
+#include <cctype>
 #include <chrono>
 #include <ctime>
 #include <fstream>
@@ -87,7 +88,12 @@ public:
     static_tf_->sendTransform(mounting);
 
     // PROJECT02 obstacle_monitor용 메타데이터(같은 stamp, /scan보다 먼저)와 MCU 링크 상태다.
-    // 토픽 이름, 키 순서, QoS는 PROJECT02 radar_ws_receiver와 같다.
+    // 토픽 이름, 키 순서, QoS는 PROJECT02의 이전 radar_ws_receiver와 같다.
+    // source가 "MOCK"/"REPLAY"이면(mcu_sim 사용) PC가 실측이 아님을 표시하도록 server에 남긴다.
+    const auto source = declare_parameter("source", std::string{});
+    server_ = mock_ ? "radar-ros2 board radar_node MOCK (URS RPC)"
+        : source.empty() ? "radar-ros2 board radar_node (URS RPC over arduino-router)"
+                         : "radar-ros2 board radar_node " + source + " (simulated MCU, not sensor data)";
     if (declare_parameter("publish_scan_info", true)) {
       info_publisher_ = create_publisher<DiagnosticArray>("/radar/scan_info", rclcpp::QoS(50).reliable());
       link_publisher_ = create_publisher<std_msgs::msg::String>(
@@ -98,7 +104,11 @@ public:
       throw std::invalid_argument("link_timeout_ms must be >= 100");
     }
     link_timeout_ = std::chrono::milliseconds(link_timeout);
-    session_id_ = std::string(mock_ ? "board-mock-" : "board-") + utc_tag();
+    std::string tag = mock_ ? "mock" : source;
+    for (auto & c : tag) {
+      c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    session_id_ = "board-" + (tag.empty() ? std::string{} : tag + "-") + utc_tag();
     last_rpc_ok_ = SteadyClock::now();
     set_link(mock_ ? "CONNECTED" : "CONNECTING");
 
@@ -204,8 +214,7 @@ private:
     add("linux_time", "");
     add("sweep_ms", std::to_string(scan.sweep_duration_ms));
     add("period_ms", std::to_string(scan.scan_period_ms));
-    add("server", mock_ ? "radar-ros2 board radar_node MOCK (URS RPC)"
-                        : "radar-ros2 board radar_node (URS RPC over arduino-router)");
+    add("server", server_);
     DiagnosticArray info;
     info.header.stamp = stamp;
     info.header.frame_id = "radar_link";
@@ -261,6 +270,7 @@ private:
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr link_publisher_;
   std::string link_state_;
   std::string session_id_;
+  std::string server_;
   SteadyClock::time_point last_rpc_ok_;
   std::chrono::milliseconds link_timeout_{3000};
   rclcpp::TimerBase::SharedPtr timer_;
