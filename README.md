@@ -271,6 +271,8 @@ bash scripts/run_pc.sh             # 실행: RViz2 화면이 뜨고 CSV가 pc/da
 
 ### 8.3 자동 테스트
 
+<img width="2160" height="1986" alt="image" src="https://github.com/user-attachments/assets/b3eeaef5-bed8-4b37-972e-879d9aafe74f" />
+
 `bash scripts/test_pc.sh`로 분석 로직, CSV 저장, 화면 마커,
 통신 규격, 녹화 재생, 통신 끊김·복구를 시험합니다.
 
@@ -293,26 +295,30 @@ bash scripts/run_pc.sh             # 실행: RViz2 화면이 뜨고 CSV가 pc/da
 
 ---
 
-## 9. 문제 해결
+## 9. 개발 중 겪은 문제와 해결
 
-| 증상 | 원인과 조치 |
-| --- | --- |
-| PC 화면에 `NO DATA`, `/scan`이 안 보임 | ① 보드에서 `board_ros2.sh run`이 실행 중인지 (`docker ps`에 `board-radar-run-...`) ② WSL mirrored 모드와 방화벽 ([§5.3](#53-처음-한-번-pc-네트워크-설정)) ③ 보드와 PC가 같은 네트워크인지 ④ 그래도 안 되면 `run_pc.sh --peer <보드 IP>` |
-| `Router socket unavailable` | App Lab에서 App이 실행 중이 아님. Run을 누름 |
-| `check-firmware` 실패 또는 각도 값이 다름 | 보드에 옛 펌웨어가 남아 있음. App Lab에서 Run을 다시 누름 |
-| 모든 방향이 측정 실패 | 센서 전원(5 V)이나 TRIG(D7)/ECHO(D8) 배선 확인 |
-| App Lab 빌드 `undefined reference` 오류 | 보드 저장공간 부족(96%에서 발생). `df -h /`로 확인하고 `docker builder prune -f`, 그다음 `rm -rf ~/ArduinoApps/<App 폴더>/.cache` 후 Run |
-| 보드 노드 `cannot open CSV` | Docker를 직접 실행해 `board/data`가 root 소유가 됨. `rmdir board/data && mkdir board/data` 후 항상 `board_ros2.sh`로 실행 |
-| 여러 줄 붙여 넣은 명령이 일부 사라짐 | 앞 명령이 뒤 줄을 입력으로 가져감. **한 줄씩** 입력 |
-| RViz 글자 순서가 이상함 | 화면을 돌린 경우. File → Recent Configs → radar.rviz로 다시 열기 (저장 안 함) |
-
-**개발 중 코드로 해결한 문제**
+### 9.1 주요 기술적 문제
 
 | 문제 | 원인 | 해결 |
 | --- | --- | --- |
-| RViz에 아무것도 안 보임 | 보내는 쪽은 Best Effort, RViz는 Reliable로 요청해 서로 맞지 않음 | 표시 설정을 Best Effort로 맞춤 |
-| 측량 모드를 넣자 빌드 오류 | 51방향을 기록할 비트가 32개뿐이었음 | 64비트로 늘림 |
-| 측량 모드에서 점이 깜빡임 | 점은 3초 뒤 사라지는데 한 번 훑는 데 4.7초가 걸림 | 측량 모드에서는 10초 유지 |
+| UNO Q에서 ROS 2 Jazzy 설치 제약 | 보드는 Debian을 사용하지만 ROS 2 Jazzy의 공식 바이너리 패키지는 Ubuntu 24.04 기반 | Docker를 이용해 Ubuntu 기반 ROS 2 실행 환경 구성 |
+| 보드와 PC 사이의 ROS 2 통신 실패 | WSL NAT 환경에서 외부 DDS 패킷 수신에 문제가 발생함 | mirrored 모드로 변경하고 방화벽에서 통신 포트 허용 |
+| RViz2에 측정값이 표시되지 않음 | 발행자(Best Effort)와 구독자(Reliable)의 통신 품질 설정 불일치 | RViz2의 설정을 Best Effort로 변경 |
+| 정밀 측량 모드 구현 중 오류 | 기존 32비트 기록 구조로는 51개 방향의 측정 유효성을 기록할 수 없음 | 64비트 기록 구조로 확장 |
+| App Lab 빌드 실패 | Docker 이미지 및 캐시로 인해 보드 저장공간 사용률이 96%까지 증가 | 불필요한 이미지와 빌드 캐시 정리 |
+| Docker 환경에서 CSV 저장 실패 | 저장 폴더가 관리자(root) 권한으로 생성됨 | 폴더 소유권을 수정하고 사용자 권한으로 실행 |
+| 정밀 측량 모드에서 화면 깜빡임 | 스캔 주기(4.7초)보다 화면 표시 유지 시간(3초)이 짧음 | 정밀 측량 모드의 표시 유지 시간을 10초로 변경 |
+
+### 9.2 미해결 문제
+
+WSL의 네트워크 설정을 mirrored 모드로 변경한 이후
+PC 내부 자동 테스트 10개가 실패했습니다.
+
+자동 테스트에서 사용하는 통신 포트가 방화벽 허용 범위를
+벗어난 것이 유력한 원인입니다.
+
+실제 보드와 PC 사이의 통신은 정상 동작을 확인했으며,
+내부 테스트의 정확한 원인은 추가 검증이 필요합니다.
 
 ---
 
