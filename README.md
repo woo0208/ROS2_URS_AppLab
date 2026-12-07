@@ -32,8 +32,6 @@
 8. [검증 결과](#8-검증-결과)
 9. [문제 해결](#9-문제-해결)
 10. [한계와 앞으로 할 일](#10-한계와-앞으로-할-일)
-11. [폴더 구성과 상세 문서](#11-폴더-구성과-상세-문서)
-12. [용어 풀이](#12-용어-풀이)
 
 ---
 
@@ -140,6 +138,9 @@ Docker 없이 쓰려면 보드를 새로 준비할 때마다 ROS 2를 직접 빌
 ---
 
 ## 5. 실행 방법
+
+<img width="1122" height="1402" alt="image" src="https://github.com/user-attachments/assets/ddbebca9-bf65-4139-a1c5-290d3b76d359" />
+
 
 ### 5.1 보드 (UNO Q)
 
@@ -321,54 +322,7 @@ mirrored 모드에서 PC 내부 통신이 막히는 환경 문제입니다. 실�
 - 한 번 훑는 데 1.3초가 걸려서 빠르게 움직이는 물체는 놓칠 수 있습니다.
 
 **다음 계획**
-- 부저와 LED 근접 경보: 가까워질수록 삐 소리가 빨라지고, 10 cm 이내면 계속 울림 (MCU에서 직접 제어)
 - RViz에서 점을 선으로 잇기, 최근 2–3번의 스캔 합치기
 - 펌웨어를 다시 올리지 않고 각도 간격(15° / 10° / 3° 등)을 바꾸는 기능
 
 ---
-
-## 11. 폴더 구성과 상세 문서
-
-| 폴더 / 파일 | 내용 |
-| --- | --- |
-| `sketch/` | MCU 펌웨어 (C++). `radar_config.h` = 핀·각도·시간 설정 |
-| `board/` | 보드 Linux 쪽: `Dockerfile`, `docker-compose.yml`, ROS 2 노드 `radar_node` |
-| `pc/ros2_ws/src/radar_ros2_pc/` | PC 분석 노드 `obstacle_monitor`, RViz 설정, 실행(launch) 파일, 테스트 |
-| `python/main.py` | App Lab이 App을 켜 두기 위한 최소 프로그램 (데이터는 지나가지 않음) |
-| `scripts/` | 설치·빌드·실행·테스트 스크립트, 측량 분석 `survey_map.py` |
-| `docs/` | 상세 문서, 설명 그림(`docs/images/`), 증거 자료(`docs/evidence/`) |
-
-| 문서 | 내용 |
-| --- | --- |
-| [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md) | 상세 설계, 알고리즘, 단계별 변경 기록 (영문) |
-| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | 실행한 시험과 실행하지 못한 시험의 증거 (영문) |
-| [docs/PROTOCOL.md](docs/PROTOCOL.md) | MCU↔보드 통신 규격, ROS 2 토픽, 녹화 파일 형식 (영문) |
-| [docs/SURVEY_EXPERIMENT.md](docs/SURVEY_EXPERIMENT.md) | 정밀 측량 모드 실험 절차와 결과 (영문) |
-| [docs/PROJECT_REPORT02.md](docs/PROJECT_REPORT02.md) | 2026-12-02 발표용 보고서 (그 시점의 WebSocket 구조 기준) |
-
-**ROS 2 토픽 요약**
-
-| 토픽 | 보내는 쪽 | 내용 |
-| --- | --- | --- |
-| `/scan` | 보드 radar_node | 방향별 거리 (`sensor_msgs/LaserScan`, 실패는 NaN) |
-| `/radar/scan_info` | 보드 radar_node | 스캔 번호, 유효 개수, 원래 mm 값, 주기 |
-| `/radar/connection_status` | 보드 radar_node | 보드 노드↔MCU 연결 상태 |
-| `/radar/markers` | PC obstacle_monitor | RViz 화면 그림 |
-| `/radar/risk_level`, `/radar/approach_status`, `/radar/min_distance`, `/radar/obstacle_alert` | PC obstacle_monitor | 위험도, 접근 여부, 최소 거리, 종합 경보 |
-
----
-
-## 12. 용어 풀이
-
-| 용어 | 뜻 |
-| --- | --- |
-| MCU | 모터·센서를 정밀한 타이밍으로 직접 제어하는 작은 칩 |
-| ROS 2 | 로봇 소프트웨어의 사실상 표준 도구 모음 |
-| 노드 / 토픽 | 노드 = ROS 2 프로그램 하나, 토픽 = 노드끼리 데이터를 주고받는 이름 붙은 채널 (예: `/scan`) |
-| DDS | ROS 2가 내부에서 쓰는 통신 방식. 같은 네트워크의 노드를 자동으로 찾아 연결함 |
-| QoS | 통신 품질 설정. Best Effort = 빠르게, 가끔 놓쳐도 됨 / Reliable = 반드시 전달 |
-| RViz2 | ROS 2의 시각화 프로그램 |
-| WSL2 / mirrored 모드 | Windows 안에서 Linux를 쓰는 기능 / WSL이 PC와 같은 네트워크 주소를 쓰게 하는 설정 |
-| App Lab | UNO Q용 개발 도구. Run을 누르면 펌웨어를 올리고 App을 실행 |
-| Arduino Router | 보드 안에서 MCU와 Linux 프로그램을 이어 주는 통신 프로그램 |
-| NaN | "값 없음"을 뜻하는 숫자 표기. 측정 실패를 0과 구분하기 위해 씀 |
