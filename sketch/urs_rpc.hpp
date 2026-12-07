@@ -1,4 +1,4 @@
-// PROJECT01 "URS RPC" served by the PROJECT02 firmware, next to its Bridge notifications.
+// PROJECT01 "URS RPC" served by the PROJECT02 firmware (its only data route to Linux).
 //
 // PROJECT01's MCU started one scan per new request ID. This firmware scans on its own, so a
 // new ID is bound to the newest completed scan that has not been served yet (or waits for the
@@ -18,8 +18,14 @@
 
 namespace urs {
 
-// The radar's fan: -75 deg .. +75 deg in 15 deg steps (PROJECT01 Geometry{width, step}).
-constexpr radar::Geometry kGeometry{150, 15};
+// The radar's fan: -75 deg .. +75 deg (PROJECT01 Geometry{width, step}). The step comes from
+// RADAR_STEP_DEG: the sketch sets it in radar_config.h (included first); PC builds without it (mcu_sim,
+// tests) get the 15 deg monitoring scan, and mcu_sim_survey is built with RADAR_STEP_DEG=3.
+#ifndef RADAR_STEP_DEG
+#define RADAR_STEP_DEG 15
+#endif
+constexpr radar::Geometry kGeometry{150, RADAR_STEP_DEG};
+static_assert(kGeometry.valid() && 150 % RADAR_STEP_DEG == 0, "150 deg must be a whole number of steps");
 constexpr int kCount = kGeometry.count();
 
 class ScanSnapshotServer {
@@ -32,7 +38,7 @@ public:
     if (index == 0) building_mask_ = 0;  // a new sweep starts at index 0
     building_[index] = {status == 0 && distance_mm >= radar::min_range_mm && distance_mm <= radar::max_range_mm,
                         status == 0 ? distance_mm : 0, offset_ms};
-    building_mask_ |= 1u << index;
+    building_mask_ |= std::uint64_t{1} << index;
   }
 
   // Called when the sweep is finished. period_ms is 0 when unknown (first scan after reset).
@@ -112,12 +118,13 @@ private:
     std::uint32_t sweep_ms = 0;
     std::uint32_t period_ms = 0;
   };
-  static constexpr std::uint32_t kFullMask = (1u << kCount) - 1u;
-  static_assert(kCount > 0 && kCount <= 31, "the slot mask must fit in 32 bits");
+  // One bit per slot: 64 bits cover the survey scan (3 deg = 51 slots); 2 deg (76) would need more.
+  static_assert(kCount > 0 && kCount <= 63, "the slot mask must fit in 64 bits");
+  static constexpr std::uint64_t kFullMask = (std::uint64_t{1} << kCount) - 1u;
 
   bool servo_ok_ = true;
   std::array<Sample, kCount> building_{};
-  std::uint32_t building_mask_ = 0;
+  std::uint64_t building_mask_ = 0;
   Snapshot latest_{};
   std::uint32_t completed_ = 0;   // number of completed scans (wraps harmlessly)
   std::uint32_t served_seq_ = 0;  // completed_ value of the last served scan

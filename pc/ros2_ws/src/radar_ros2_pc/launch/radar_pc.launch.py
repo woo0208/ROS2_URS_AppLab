@@ -4,6 +4,11 @@
   ros2 launch radar_ros2_pc radar_pc.launch.py source:=mock          # synthetic demo, no hardware
   ros2 launch radar_ros2_pc radar_pc.launch.py source:=replay replay_file:=/path/capture.urs.txt
   ros2 launch radar_ros2_pc radar_pc.launch.py rviz:=false csv_output_dir:=/tmp/radar
+  ros2 launch radar_ros2_pc radar_pc.launch.py survey:=true [source:=mock]   # 3 deg survey experiment
+
+survey:=true    the board runs the 3 deg survey sketch: ~4.7 s per sweep, so scan_timeout_s defaults to
+                12 s and markers stay 10 s; with source:=mock|replay the simulated MCU serves 51 samples
+                (mcu_sim_survey, demo sim/survey_demo.urs.txt). See docs/SURVEY_EXPERIMENT.md.
 
 source:=board   only the analysis runs here: the board's C++ radar_node publishes /scan, /radar/scan_info,
                 /radar/connection_status and /tf_static (radar_base -> radar_link) over Wi-Fi/DDS.
@@ -33,8 +38,10 @@ def _truthy(text):
 def _simulated_board(get, source):
     """mcu_sim (simulated MCU behind a Router socket) + the board's radar_node, both on this PC."""
     board_share = get_package_share_directory("ultrasonic_radar")
+    survey = _truthy(get("survey"))
     if source == "mock":
-        data, speed, loop = os.path.join(board_share, "sim", "demo.urs.txt"), get("mock_speed"), True
+        demo = "survey_demo.urs.txt" if survey else "demo.urs.txt"
+        data, speed, loop = os.path.join(board_share, "sim", demo), get("mock_speed"), True
     else:
         data = get("replay_file")
         if not data:
@@ -44,7 +51,8 @@ def _simulated_board(get, source):
         if not os.path.isfile(data):
             raise RuntimeError(f"replay_file not found: {data}")
     socket = os.path.join(tempfile.mkdtemp(prefix="radar_mcu_sim_"), "router.sock")
-    mcu_sim = os.path.join(get_package_prefix("ultrasonic_radar"), "lib", "ultrasonic_radar", "mcu_sim")
+    mcu_sim = os.path.join(get_package_prefix("ultrasonic_radar"), "lib", "ultrasonic_radar",
+                           "mcu_sim_survey" if survey else "mcu_sim")
     cmd = [mcu_sim, socket, "--urs", data, "--speed", speed] + (["--loop"] if loop else [])
     return [
         LogInfo(msg=f"radar_ros2_pc: source={source}: simulated MCU ({os.path.basename(data)}, x{speed}"
@@ -71,6 +79,12 @@ def _setup(context):
         overrides["csv_enabled"] = _truthy(get("csv_enabled"))
     if get("scan_timeout_s"):
         overrides["scan_timeout_s"] = float(get("scan_timeout_s"))
+    elif _truthy(get("survey")):
+        overrides["scan_timeout_s"] = 12.0  # survey sweeps take ~4.7 s; tolerate one lost sweep
+    if _truthy(get("survey")):
+        # The default 3 s marker lifetime is shorter than one survey sweep: the dots would blink out for
+        # ~1.7 s of every 4.7 s (seen live 2026-12-07). The scan timeout still clears them if data stop.
+        overrides["marker_lifetime_s"] = 10.0
 
     if source == "board":
         actions = [LogInfo(msg="radar_ros2_pc: source=board, /scan from the UNO Q radar_node over DDS "
@@ -97,7 +111,10 @@ def generate_launch_description():
         DeclareLaunchArgument("rviz", default_value="true"),
         DeclareLaunchArgument("csv_output_dir", default_value=""),
         DeclareLaunchArgument("csv_enabled", default_value=""),
-        DeclareLaunchArgument("scan_timeout_s", default_value="", description="empty: params file (4.5 s)"),
+        DeclareLaunchArgument("scan_timeout_s", default_value="",
+                              description="empty: params file (4.5 s), or 12 s with survey:=true"),
+        DeclareLaunchArgument("survey", default_value="false",
+                              description="experiment: 3 deg survey sketch (51 samples, ~4.7 s per sweep)"),
         DeclareLaunchArgument("params_file", default_value=""),
         OpaqueFunction(function=_setup),
     ])

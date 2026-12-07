@@ -1,6 +1,7 @@
 // radar-ros2 MCU firmware (STM32 / Zephyr on Arduino UNO Q).
 //
-// Sweeps an SG90 servo from -75 deg to +75 deg in 15 deg steps (11 samples) and pings an
+// Sweeps an SG90 servo from -75 deg to +75 deg in RADAR_STEP_DEG steps (radar_config.h: 15 deg =
+// 11 samples for monitoring, 3 deg = 51 samples for survey mode) and pings an
 // HC-SR04 at every step. Scanning starts in setup() and never waits for Linux or the network.
 //
 // Completed scans are served through PROJECT01's polling RPC (urs_radar_scan / urs_radar_read,

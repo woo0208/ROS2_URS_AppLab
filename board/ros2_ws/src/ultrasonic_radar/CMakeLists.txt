@@ -33,7 +33,12 @@ ament_target_dependencies(radar_node diagnostic_msgs geometry_msgs rclcpp sensor
 add_executable(mcu_sim src/mcu_sim.cpp)
 target_compile_options(mcu_sim PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(mcu_sim PRIVATE radar_core)
-install(TARGETS radar_node mcu_sim DESTINATION lib/${PROJECT_NAME})
+# Survey-mode experiment: the same simulated MCU serving 3 deg steps (51 samples), like the survey sketch.
+add_executable(mcu_sim_survey src/mcu_sim.cpp)
+target_compile_definitions(mcu_sim_survey PRIVATE RADAR_STEP_DEG=3)
+target_compile_options(mcu_sim_survey PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(mcu_sim_survey PRIVATE radar_core)
+install(TARGETS radar_node mcu_sim mcu_sim_survey DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY sim DESTINATION share/${PROJECT_NAME})
 
 include(CTest)
