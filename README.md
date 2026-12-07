@@ -1,3 +1,4 @@
+
 # 초음파 레이더 → ROS 2 (Arduino UNO Q) — 최종 구현 보고서
 
 > 위 화면은 시뮬레이션이 아니라 **실제 보드가 Wi-Fi로 보낸 측정값**입니다. 하늘색 점이 이번에 잰 거리,
@@ -323,6 +324,8 @@ bash scripts/run_pc.sh             # 실제 보드에서 받기. RViz2 화면이
 | 2026-12-07 | 정밀 측량 모드 (3°, 51방향) | 36분 동안 스캔 459개, 모두 51방향 수신, 주기 4.74초로 일정, **놓친 스캔 0개**, 유효 측정 95.6% |
 
 ### 8.2 녹화 데이터 재생 / 합성 데이터 (시뮬레이션)
+
+<img width="900" height="500" alt="ROS2 작동 영상" src="https://github.com/user-attachments/assets/a835c7de-c397-41d2-b486-baeee05762b0" />
 
 - 실제 보드에서 녹화한 45개 스캔을 원래 값과 시간 간격 그대로 재생: 전체 흐름 정상 동작
   ([화면](docs/evidence/rviz/rviz_dds_only_replay.png)).
