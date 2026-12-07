@@ -60,7 +60,7 @@
 
 ### 2.0 전체 시스템 블록도
 
-<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/4a3741db-25c9-412a-a513-9fad6ff761c0" />
+<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/f499a4e9-7fc7-42e1-bf4c-dee2af2021b3" />
 
 
 ### 2.1 데이터가 흘러가는 길
