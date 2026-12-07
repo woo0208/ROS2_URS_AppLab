@@ -1,0 +1,10 @@
+# Build context = the App folder. Only the board package and the shared URS headers are sent.
+**
+!board/
+!board/ros2_ws/
+!board/ros2_ws/src/
+!board/ros2_ws/src/**
+!board/ros_entrypoint.sh
+!sketch/
+!sketch/urs_protocol.hpp
+!sketch/urs_rpc.hpp

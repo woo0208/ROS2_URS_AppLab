@@ -1,0 +1,48 @@
+bash scripts/test_pc.sh, 2026-12-07, WSL2 Ubuntu 24.04 in MIRRORED networking mode (needed for the live board)
+ROS_DOMAIN_ID=77, ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST (scripts/common_pc.sh ros_local_only)
+
+=== A. final merged tree (main merge of experiment/survey-3deg 1f995b0 into origin/main 592b9dc)
+1/4 Test #1: radar_unit .......................   Passed    0.00 sec
+1/8 Test #1: test_obstacle_analysis ...........   Passed    0.03 sec
+2/4 Test #2: radar_mock_pipeline ..............***Failed   12.30 sec
+2/8 Test #2: test_csv_writer ..................   Passed    0.04 sec
+3/4 Test #3: urs_rpc_unit .....................   Passed    0.00 sec
+3/8 Test #3: test_marker_builder ..............   Passed    0.04 sec
+4/4 Test #4: urs_replay_pipeline ..............***Failed   40.35 sec
+4/8 Test #4: test_rviz_config .................   Passed    0.23 sec
+5/8 Test #5: test_launch_mock .................***Failed   13.66 sec
+6/8 Test #6: test_replay ......................***Failed   18.67 sec
+7/8 Test #7: test_reconnect ...................   Passed   16.64 sec
+8/8 Test #8: test_launch_dds ..................***Failed   10.55 sec
+Summary: 2 packages finished [1min 53s]
+Summary: 2 packages finished [24.9s]
+Summary: 58 tests, 0 errors, 10 failures, 0 skipped
+failure messages:
+      2 /scan subscriber timed out
+      3 AssertionError: '_NODE_NAME_UNKNOWN_' != 'radar_node'
+      3 AssertionError: 'radar_node' not found in {'launch_mock_probe'}
+      6 AssertionError: 0 not greater than or equal to 40
+      3 AssertionError: False is not true
+
+=== B. same command on the pre-merge commit 0609be9 (12/12 suites passed on 2026-12-02 in WSL NAT mode)
+1/4 Test #1: radar_unit .......................   Passed    0.00 sec
+1/8 Test #1: test_obstacle_analysis ...........   Passed    0.04 sec
+2/4 Test #2: radar_mock_pipeline ..............***Failed   12.28 sec
+2/8 Test #2: test_csv_writer ..................   Passed    0.04 sec
+3/4 Test #3: urs_rpc_unit .....................   Passed    0.00 sec
+3/8 Test #3: test_marker_builder ..............   Passed    0.04 sec
+4/4 Test #4: urs_replay_pipeline ..............***Failed   40.37 sec
+4/8 Test #4: test_rviz_config .................   Passed    0.24 sec
+5/8 Test #5: test_launch_mock .................***Failed   13.82 sec
+6/8 Test #6: test_replay ......................***Failed   18.65 sec
+7/8 Test #7: test_reconnect ...................***Failed   16.61 sec
+8/8 Test #8: test_launch_dds ..................***Failed   10.54 sec
+Summary: 2 packages finished [1min 53s]
+Summary: 2 packages finished [26.8s]
+Summary: 58 tests, 1 error, 11 failures, 0 skipped
+
+Conclusion: the failing suites start the board radar_node (or mcu_sim) and the analysis node on the same PC and
+exchange data over local DDS. Under mirrored mode no data arrive (0 messages, node names unknown), also for the
+unchanged pre-merge commit, so the failures come from the environment, not from the merge.
+Unit suites (analysis, CSV, markers, RViz config, URS RPC, board unit) pass. Live board -> PC over Wi-Fi is
+not affected (TEST_REPORT.md section 10.3 and 11).

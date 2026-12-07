@@ -2,14 +2,15 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>radar_ros2_pc</name>
-  <version>1.0.0</version>
-  <description>External-PC ROS 2 Jazzy side of the UNO Q ultrasonic radar: WebSocket receiver publishing
-    /scan, C++ obstacle monitor (risk, approach, 10-scan history, CSV), RViz2 config and a mock source.</description>
+  <version>3.0.0</version>
+  <description>External-PC ROS 2 Jazzy side of the UNO Q ultrasonic radar (C++17/rclcpp): subscribes to /scan
+    from the board's radar_node over DDS, runs the obstacle monitor (risk, approach, 10-scan history, CSV,
+    RViz2 markers) and starts RViz2. Mock and recorded replay run the board's radar_node against a
+    simulated MCU (ultrasonic_radar mcu_sim), so they use the same DDS path.</description>
   <maintainer email="jwooh0208@gmail.com">radar-ros2 maintainer</maintainer>
   <license>MPL-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
-  <buildtool_depend>ament_cmake_python</buildtool_depend>
 
   <depend>rclcpp</depend>
   <depend>sensor_msgs</depend>
@@ -19,17 +20,20 @@
   <depend>geometry_msgs</depend>
   <depend>builtin_interfaces</depend>
 
-  <exec_depend>rclpy</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
-  <exec_depend>python3-websockets</exec_depend>
   <exec_depend>rviz2</exec_depend>
+  <!-- board/ros2_ws: radar_node and mcu_sim for mock, replay and the integration tests -->
+  <exec_depend>ultrasonic_radar</exec_depend>
 
   <test_depend>ament_cmake_gtest</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>launch_testing</test_depend>
   <test_depend>launch_testing_ament_cmake</test_depend>
   <test_depend>python3-pytest</test_depend>
+  <test_depend>python3-yaml</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>tf2_msgs</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

@@ -1,15 +1,18 @@
 cmake_minimum_required(VERSION 3.16)
 project(radar_ros2_pc)
 
+# External-PC side: /scan arrives over DDS from the board's radar_node (board/ros2_ws, package
+# ultrasonic_radar); this package analyzes it (risk, approach, history, CSV) and draws RViz2 markers.
+
 if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 17)
 endif()
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
 find_package(ament_cmake REQUIRED)
-find_package(ament_cmake_python REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
@@ -19,8 +22,7 @@ find_package(geometry_msgs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package(Threads REQUIRED)
 
-# ROS 없이 쓸 수 있는 분석 + CSV 핵심 부품(radar_core), 그리고 ROS 마커 메시지를 만드는 부품(radar_markers).
-# 이렇게 나눠 두면 분석 로직을 ROS 없이 단위 시험할 수 있습니다.
+# ROS-independent analysis + CSV core.
 add_library(radar_core STATIC src/obstacle_analysis.cpp src/csv_writer.cpp)
 target_include_directories(radar_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
@@ -37,9 +39,6 @@ target_link_libraries(obstacle_monitor radar_markers radar_core rclcpp::rclcpp
 install(TARGETS obstacle_monitor DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch config rviz DESTINATION share/${PROJECT_NAME})
 
-ament_python_install_package(${PROJECT_NAME})
-install(PROGRAMS scripts/radar_ws_receiver scripts/mock_radar_server DESTINATION lib/${PROJECT_NAME})
-
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   find_package(ament_cmake_pytest REQUIRED)
@@ -51,11 +50,17 @@ if(BUILD_TESTING)
   target_link_libraries(test_csv_writer radar_core)
   ament_add_gtest(test_marker_builder test/test_marker_builder.cpp)
   target_link_libraries(test_marker_builder radar_markers radar_core)
-
-  ament_add_pytest_test(test_scan_schema test/test_scan_schema.py
+  ament_add_pytest_test(test_rviz_config test/test_rviz_config.py
     PYTHON_EXECUTABLE python3 APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR} TIMEOUT 60)
-  add_launch_test(test/test_pipeline.launch.py TARGET test_pipeline TIMEOUT 120)
+
+  # Whole-system tests through radar_pc.launch.py: simulated MCU (ultrasonic_radar mcu_sim) -> board
+  # radar_node -> DDS -> obstacle_monitor. The replay test forces Fast DDS onto UDPv4 with SUBNET
+  # discovery, i.e. the network path between two hosts (no shared memory).
+  add_launch_test(test/test_launch_mock.launch.py TARGET test_launch_mock TIMEOUT 120)
+  add_launch_test(test/test_replay.launch.py TARGET test_replay TIMEOUT 120
+    ENV FASTDDS_BUILTIN_TRANSPORTS=UDPv4 ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET ROS_STATIC_PEERS=)
   add_launch_test(test/test_reconnect.launch.py TARGET test_reconnect TIMEOUT 120)
+  add_launch_test(test/test_launch_dds.launch.py TARGET test_launch_dds TIMEOUT 120)
 endif()
 
 ament_package()

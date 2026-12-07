@@ -1,0 +1,93 @@
+# QoS investigation (mock graph, ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST)
+
+### /scan
+Publisher count: 1
+Node name: radar_ws_receiver
+Node namespace: /
+Endpoint type: PUBLISHER
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+Subscription count: 1
+Node name: obstacle_monitor
+Node namespace: /
+Endpoint type: SUBSCRIPTION
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+### /radar/scan_info
+Publisher count: 1
+Node name: radar_ws_receiver
+Node namespace: /
+Endpoint type: PUBLISHER
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+Subscription count: 1
+Node name: obstacle_monitor
+Node namespace: /
+Endpoint type: SUBSCRIPTION
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+### /radar/connection_status
+Publisher count: 1
+Node name: radar_ws_receiver
+Node namespace: /
+Endpoint type: PUBLISHER
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: TRANSIENT_LOCAL
+Subscription count: 1
+Node name: obstacle_monitor
+Node namespace: /
+Endpoint type: SUBSCRIPTION
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: TRANSIENT_LOCAL
+### /diagnostics
+Publisher count: 1
+Node name: radar_ws_receiver
+Node namespace: /
+Endpoint type: PUBLISHER
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+Subscription count: 0
+### /radar/markers
+Publisher count: 1
+Node name: obstacle_monitor
+Node namespace: /
+Endpoint type: PUBLISHER
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+Subscription count: 0
+### /radar/risk_level
+Unknown topic '/radar/risk_level'
+### /radar/obstacle_alert
+Publisher count: 1
+Node name: obstacle_monitor
+Node namespace: /
+Endpoint type: PUBLISHER
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+Subscription count: 0
+
+# Experiments
+echo_default       subscriber-side 'incompatible' lines: 0
+echo_reliable      subscriber-side 'incompatible' lines: 1
+hz_default         subscriber-side 'incompatible' lines: 0
+rviz_besteffort    subscriber-side 'incompatible' lines: 0
+rviz_reliable      subscriber-side 'incompatible' lines: 1
+
+# Publisher side (radar_ws_receiver log):
+[radar_ws_receiver-2] [WARN] [1796133393.348229164] [radar_ws_receiver]: New subscription discovered on topic '/scan', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+[radar_ws_receiver-2] [WARN] [1796133403.542733562] [radar_ws_receiver]: New subscription discovered on topic '/scan', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+[radar_ws_receiver-2] [WARN] [1796133414.575899165] [radar_ws_receiver]: New subscription discovered on topic '/scan', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+[radar_ws_receiver-2] [WARN] [1796133414.581141916] [radar_ws_receiver]: New subscription discovered on topic '/scan', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+
+# Subscriber side:
+[WARN] [1796133393.428417788] [_ros2cli_650]: New publisher discovered on topic '/scan', offering incompatible QoS. No messages will be received from it. Last incompatible policy: RELIABILITY
+[WARN] [1796133414.647093408] [rviz]: New publisher discovered on topic '/scan', offering incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY

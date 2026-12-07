@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="11" failures="0" disabled="0" errors="0" time="5.51" timestamp="2026-12-01T23:15:20.961" name="AllTests">
+  <testsuite name="ReceiverNode" tests="9" failures="0" disabled="0" skipped="0" errors="0" time="5.485" timestamp="2026-12-01T23:15:20.964">
+    <testcase name="PublishesValidScanWithContract" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="162" status="run" result="completed" time="0.023" timestamp="2026-12-01T23:15:20.964" classname="radar_ros2_pc.ReceiverNode" />
+    <testcase name="EndpointQos" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="211" status="run" result="completed" time="0.006" timestamp="2026-12-01T23:15:20.987" classname="radar_ros2_pc.ReceiverNode" />
+    <testcase name="ConnectionStatusAndReconnection" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="232" status="run" result="completed" time="1.008" timestamp="2026-12-01T23:15:20.994" classname="radar_ros2_pc.ReceiverNode" />
+    <testcase name="RejectionsAndDiagnostics" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="269" status="run" result="completed" time="1.011" timestamp="2026-12-01T23:15:22.003" classname="radar_ros2_pc.ReceiverNode" />
+    <testcase name="IncompatibleHelloIsReported" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="310" status="run" result="completed" time="1.01" timestamp="2026-12-01T23:15:23.015" classname="radar_ros2_pc.ReceiverNode" />
+    <testcase name="DataTimeoutReconnects" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="323" status="run" result="completed" time="1.01" timestamp="2026-12-01T23:15:24.025" classname="radar_ros2_pc.ReceiverNode" />
+    <testcase name="ConnectTimeoutKeepsRetrying" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="336" status="run" result="completed" time="1.007" timestamp="2026-12-01T23:15:25.035" classname="radar_ros2_pc.ReceiverNode" />
+    <testcase name="StopIsCleanAndBounded" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="349" status="run" result="completed" time="0.318" timestamp="2026-12-01T23:15:26.043" classname="radar_ros2_pc.ReceiverNode" />
+    <testcase name="StaticTfOnlyWhenConfigured" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="369" status="run" result="completed" time="0.088" timestamp="2026-12-01T23:15:26.361" classname="radar_ros2_pc.ReceiverNode" />
+  </testsuite>
+  <testsuite name="ReceiverParams" tests="1" failures="0" disabled="0" skipped="0" errors="0" time="0.022" timestamp="2026-12-01T23:15:26.449">
+    <testcase name="InvalidParametersAreRejected" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="398" status="run" result="completed" time="0.022" timestamp="2026-12-01T23:15:26.449" classname="radar_ros2_pc.ReceiverParams" />
+  </testsuite>
+  <testsuite name="ScanConversion" tests="1" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-12-01T23:15:26.471">
+    <testcase name="LaserScanAndScanInfo" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_receiver_node.cpp" line="418" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:26.471" classname="radar_ros2_pc.ScanConversion" />
+  </testsuite>
+</testsuites>

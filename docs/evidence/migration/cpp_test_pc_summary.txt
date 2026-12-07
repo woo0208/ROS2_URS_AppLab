@@ -1,0 +1,30 @@
+bash scripts/test_pc.sh  (WSL2 Ubuntu 24.04.5 x86_64, ROS 2 Jazzy, GCC 13.3, Boost 1.83), 2026-12-01
+suite                    kind         cases  fail  err  skip
+test_csv_writer          C++ gtest        5     0    0     0
+test_launch_file         pytest/launch     3     0    0     0
+test_marker_builder      C++ gtest       14     0    0     0
+test_mock_scenarios      pytest/launch    19     0    0     0
+test_obstacle_analysis   C++ gtest       13     0    0     0
+test_pipeline            pytest/launch     5     0    0     0
+test_receiver_node       C++ gtest       11     0    0     0
+test_reconnect           pytest/launch     3     0    0     0
+test_replay              pytest/launch     3     0    0     0
+test_rviz_config         pytest/launch     3     0    0     0
+test_scan_schema         C++ gtest       15     0    0     0
+test_ws_client           C++ gtest       16     0    0     0
+TOTAL                                   110     0    0     0
+
+ 1/12 Test  #1: test_obstacle_analysis ...........   Passed    0.03 sec
+ 2/12 Test  #2: test_csv_writer ..................   Passed    0.04 sec
+ 3/12 Test  #3: test_marker_builder ..............   Passed    0.03 sec
+ 4/12 Test  #4: test_scan_schema .................   Passed    0.04 sec
+ 5/12 Test  #5: test_ws_client ...................   Passed    6.12 sec
+ 6/12 Test  #6: test_receiver_node ...............   Passed    5.65 sec
+ 7/12 Test  #7: test_mock_scenarios ..............   Passed    0.21 sec
+ 8/12 Test  #8: test_rviz_config .................   Passed    0.22 sec
+ 9/12 Test  #9: test_pipeline ....................   Passed   12.67 sec
+10/12 Test #10: test_reconnect ...................   Passed   25.66 sec
+11/12 Test #11: test_replay ......................   Passed    9.60 sec
+12/12 Test #12: test_launch_file .................   Passed    2.34 sec
+Summary: 122 tests, 0 errors, 0 failures, 0 skipped
+[radar-pc] ALL TESTS PASSED

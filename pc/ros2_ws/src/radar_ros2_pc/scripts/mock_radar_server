@@ -1,4 +1,0 @@
-#!/usr/bin/env python3
-from radar_ros2_pc.mock_radar_server import main
-
-main()

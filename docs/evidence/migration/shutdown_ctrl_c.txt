@@ -1,0 +1,11 @@
+mock: exit 0 after 0.16 s; leftover node processes: 0
+    [INFO] [mock_radar_server-1]: process has finished cleanly [pid 9557]
+    [INFO] [obstacle_monitor-3]: process has finished cleanly [pid 9559]
+    [INFO] [radar_ws_receiver-2]: process has finished cleanly [pid 9558]
+replay: exit 0 after 0.15 s; leftover node processes: 0
+    [INFO] [replay_radar_server-1]: process has finished cleanly [pid 9634]
+    [INFO] [obstacle_monitor-3]: process has finished cleanly [pid 9636]
+    [INFO] [radar_ws_receiver-2]: process has finished cleanly [pid 9635]
+live_unreachable: exit 0 after 0.15 s; leftover node processes: 0
+    [INFO] [obstacle_monitor-2]: process has finished cleanly [pid 9711]
+    [INFO] [radar_ws_receiver-1]: process has finished cleanly [pid 9710]

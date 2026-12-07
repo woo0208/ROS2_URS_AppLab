@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="5" failures="0" disabled="0" errors="0" time="0.006" timestamp="2026-12-01T23:15:14.717" name="AllTests">
+  <testsuite name="Csv" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="0.006" timestamp="2026-12-01T23:15:14.717">
+    <testcase name="Escape" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_csv_writer.cpp" line="35" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.717" classname="radar_ros2_pc.Csv" />
+    <testcase name="HeaderRowsAndEmptyInvalidDistance" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_csv_writer.cpp" line="42" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.717" classname="radar_ros2_pc.Csv" />
+    <testcase name="RepeatedRunsNeverOverwrite" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_csv_writer.cpp" line="60" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.718" classname="radar_ros2_pc.Csv" />
+    <testcase name="WriteRowDoesNotBlockAndBoundsQueue" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_csv_writer.cpp" line="86" status="run" result="completed" time="0.005" timestamp="2026-12-01T23:15:14.718" classname="radar_ros2_pc.Csv" />
+    <testcase name="UnwritableDirectoryThrows" file="/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_csv_writer.cpp" line="109" status="run" result="completed" time="0." timestamp="2026-12-01T23:15:14.724" classname="radar_ros2_pc.Csv" />
+  </testsuite>
+</testsuites>

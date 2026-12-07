@@ -3,22 +3,16 @@ Panels:
     Help Height: 0
     Name: Displays
     Property Tree Widget:
-      Expanded:
-        - /Global Options1
-      Splitter Ratio: 0.55
-    Tree Height: 400
-  - Class: rviz_common/Views
-    Expanded:
-      - /Current View1
-    Name: Views
-    Splitter Ratio: 0.5
+      Expanded: ~
+      Splitter Ratio: 0.6
+    Tree Height: 300
 Visualization Manager:
   Class: ""
   Displays:
-    - Alpha: 0.35
+    - Alpha: 0.18
       Cell Size: 0.25
       Class: rviz_default_plugins/Grid
-      Color: 160; 160; 164
+      Color: 130; 136; 146
       Enabled: true
       Line Style:
         Line Width: 0.03
@@ -28,30 +22,22 @@ Visualization Manager:
       Offset:
         X: 1
         Y: 0
-        Z: 0
+        Z: -0.02
       Plane: XY
-      Plane Cell Count: 10
-      Reference Frame: <Fixed Frame>
-      Value: true
-    - Alpha: 1
-      Class: rviz_default_plugins/Axes
-      Enabled: true
-      Length: 0.25
-      Name: radar_link (+X = 0 deg)
-      Radius: 0.015
+      Plane Cell Count: 16
       Reference Frame: <Fixed Frame>
       Value: true
     - Class: rviz_default_plugins/MarkerArray
       Enabled: true
-      Name: Risk / history / approach markers
+      Name: Radar (measurements + guides)
       Namespaces:
         approach: true
         current_points: true
+        guides: true
         history: true
         nearest: true
         rays: true
         status: true
-        zones: true
       Topic:
         Depth: 10
         Durability Policy: Volatile
@@ -71,13 +57,13 @@ Visualization Manager:
       Color: 255; 255; 255
       Color Transformer: FlatColor
       Decay Time: 0
-      Enabled: true
+      Enabled: false
       Invert Rainbow: false
       Max Color: 255; 255; 255
       Max Intensity: 4096
       Min Color: 0; 0; 0
       Min Intensity: 0
-      Name: Raw /scan (Best Effort)
+      Name: "Diagnostic: raw /scan (Best Effort)"
       Position Transformer: XYZ
       Selectable: true
       Size (Pixels): 3
@@ -86,15 +72,24 @@ Visualization Manager:
       Topic:
         Depth: 5
         Durability Policy: Volatile
+        Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Best Effort
         Value: /scan
       Use Fixed Frame: true
       Use rainbow: false
-      Value: true
+      Value: false
+    - Alpha: 1
+      Class: rviz_default_plugins/Axes
+      Enabled: false
+      Length: 0.2
+      Name: "Diagnostic: radar_link axes (+X = 0 deg)"
+      Radius: 0.01
+      Reference Frame: <Fixed Frame>
+      Value: false
   Enabled: true
   Global Options:
-    Background Color: 25; 25; 35
+    Background Color: 22; 24; 28
     Fixed Frame: radar_link
     Frame Rate: 30
   Name: root
@@ -111,7 +106,7 @@ Visualization Manager:
   Value: true
   Views:
     Current:
-      Angle: 1.5708
+      Angle: -1.5708
       Class: rviz_default_plugins/TopDownOrtho
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.06
@@ -121,10 +116,10 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.01
-      Scale: 230
+      Scale: 210
       Target Frame: <Fixed Frame>
       Value: TopDownOrtho (rviz_default_plugins)
-      X: 0.9
+      X: 0.95
       Y: 0
     Saved: ~
 Window Geometry:
@@ -134,5 +129,3 @@ Window Geometry:
   Hide Left Dock: false
   Hide Right Dock: true
   Width: 1280
-  Views:
-    collapsed: true

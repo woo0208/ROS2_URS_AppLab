@@ -1,0 +1,352 @@
+Starting >>> radar_ros2_pc
+Finished <<< radar_ros2_pc [0.27s]
+
+Summary: 1 package finished [0.36s]
+Starting >>> radar_ros2_pc
+UpdateCTestConfiguration  from :/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/CTestConfiguration.ini
+Parse Config file:/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/CTestConfiguration.ini
+   Site: DESKTOP-GTBJUB3
+   Build name: (empty)
+ Add coverage exclude regular expressions.
+Create new tag: 20261201-1304 - Experimental
+UpdateCTestConfiguration  from :/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/CTestConfiguration.ini
+Parse Config file:/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/CTestConfiguration.ini
+Test project /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: test_obstacle_analysis
+
+1: Test command: /usr/bin/python3 "-u" "/opt/ros/jazzy/share/ament_cmake_test/cmake/run_test.py" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_obstacle_analysis.gtest.xml" "--package-name" "radar_ros2_pc" "--output-file" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/ament_cmake_gtest/test_obstacle_analysis.txt" "--command" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_obstacle_analysis" "--gtest_output=xml:/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_obstacle_analysis.gtest.xml"
+1: Working Directory: /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc
+1: Test timeout computed to be: 60
+1: -- run_test.py: invoking following command in '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc':
+1:  - /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_obstacle_analysis --gtest_output=xml:/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_obstacle_analysis.gtest.xml
+1: Running main() from /opt/ros/jazzy/src/gtest_vendor/src/gtest_main.cc
+1: [==========] Running 13 tests from 1 test suite.
+1: [----------] Global test environment set-up.
+1: [----------] 13 tests from Analysis
+1: [ RUN      ] Analysis.AllValidNormalScan
+1: [       OK ] Analysis.AllValidNormalScan (0 ms)
+1: [ RUN      ] Analysis.SomeInvalidIgnored
+1: [       OK ] Analysis.SomeInvalidIgnored (0 ms)
+1: [ RUN      ] Analysis.AllInvalidUnknown
+1: [       OK ] Analysis.AllInvalidUnknown (0 ms)
+1: [ RUN      ] Analysis.Thresholds
+1: [       OK ] Analysis.Thresholds (0 ms)
+1: [ RUN      ] Analysis.Hysteresis
+1: [       OK ] Analysis.Hysteresis (0 ms)
+1: [ RUN      ] Analysis.Approaching
+1: [       OK ] Analysis.Approaching (0 ms)
+1: [ RUN      ] Analysis.Stationary
+1: [       OK ] Analysis.Stationary (0 ms)
+1: [ RUN      ] Analysis.NoiseAndIsolatedSpikeRejected
+1: [       OK ] Analysis.NoiseAndIsolatedSpikeRejected (0 ms)
+1: [ RUN      ] Analysis.InvalidBreaksApproachRun
+1: [       OK ] Analysis.InvalidBreaksApproachRun (0 ms)
+1: [ RUN      ] Analysis.GeometryChangeResets
+1: [       OK ] Analysis.GeometryChangeResets (0 ms)
+1: [ RUN      ] Analysis.DataGapResets
+1: [       OK ] Analysis.DataGapResets (0 ms)
+1: [ RUN      ] Analysis.HistoryKeepsTenScans
+1: [       OK ] Analysis.HistoryKeepsTenScans (0 ms)
+1: [ RUN      ] Analysis.ToString
+1: [       OK ] Analysis.ToString (0 ms)
+1: [----------] 13 tests from Analysis (0 ms total)
+1: 
+1: [----------] Global test environment tear-down
+1: [==========] 13 tests from 1 test suite ran. (0 ms total)
+1: [  PASSED  ] 13 tests.
+1: -- run_test.py: return code 0
+1: -- run_test.py: inject classname prefix into gtest result file '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_obstacle_analysis.gtest.xml'
+1: -- run_test.py: verify result file '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_obstacle_analysis.gtest.xml'
+1/6 Test #1: test_obstacle_analysis ...........   Passed    0.04 sec
+test 2
+    Start 2: test_csv_writer
+
+2: Test command: /usr/bin/python3 "-u" "/opt/ros/jazzy/share/ament_cmake_test/cmake/run_test.py" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_csv_writer.gtest.xml" "--package-name" "radar_ros2_pc" "--output-file" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/ament_cmake_gtest/test_csv_writer.txt" "--command" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_csv_writer" "--gtest_output=xml:/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_csv_writer.gtest.xml"
+2: Working Directory: /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc
+2: Test timeout computed to be: 60
+2: -- run_test.py: invoking following command in '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc':
+2:  - /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_csv_writer --gtest_output=xml:/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_csv_writer.gtest.xml
+2: Running main() from /opt/ros/jazzy/src/gtest_vendor/src/gtest_main.cc
+2: [==========] Running 5 tests from 1 test suite.
+2: [----------] Global test environment set-up.
+2: [----------] 5 tests from Csv
+2: [ RUN      ] Csv.Escape
+2: [       OK ] Csv.Escape (0 ms)
+2: [ RUN      ] Csv.HeaderRowsAndEmptyInvalidDistance
+2: [       OK ] Csv.HeaderRowsAndEmptyInvalidDistance (0 ms)
+2: [ RUN      ] Csv.RepeatedRunsNeverOverwrite
+2: [       OK ] Csv.RepeatedRunsNeverOverwrite (0 ms)
+2: [ RUN      ] Csv.WriteRowDoesNotBlockAndBoundsQueue
+2: [       OK ] Csv.WriteRowDoesNotBlockAndBoundsQueue (4 ms)
+2: [ RUN      ] Csv.UnwritableDirectoryThrows
+2: [       OK ] Csv.UnwritableDirectoryThrows (0 ms)
+2: [----------] 5 tests from Csv (5 ms total)
+2: 
+2: [----------] Global test environment tear-down
+2: [==========] 5 tests from 1 test suite ran. (5 ms total)
+2: [  PASSED  ] 5 tests.
+2: -- run_test.py: return code 0
+2: -- run_test.py: inject classname prefix into gtest result file '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_csv_writer.gtest.xml'
+2: -- run_test.py: verify result file '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_csv_writer.gtest.xml'
+2/6 Test #2: test_csv_writer ..................   Passed    0.04 sec
+test 3
+    Start 3: test_marker_builder
+
+3: Test command: /usr/bin/python3 "-u" "/opt/ros/jazzy/share/ament_cmake_test/cmake/run_test.py" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_marker_builder.gtest.xml" "--package-name" "radar_ros2_pc" "--output-file" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/ament_cmake_gtest/test_marker_builder.txt" "--command" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_marker_builder" "--gtest_output=xml:/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_marker_builder.gtest.xml"
+3: Working Directory: /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc
+3: Test timeout computed to be: 60
+3: -- run_test.py: invoking following command in '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc':
+3:  - /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_marker_builder --gtest_output=xml:/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_marker_builder.gtest.xml
+3: Running main() from /opt/ros/jazzy/src/gtest_vendor/src/gtest_main.cc
+3: [==========] Running 4 tests from 1 test suite.
+3: [----------] Global test environment set-up.
+3: [----------] 4 tests from Markers
+3: [ RUN      ] Markers.RiskColors
+3: [       OK ] Markers.RiskColors (0 ms)
+3: [ RUN      ] Markers.ScanMarkersContent
+3: [       OK ] Markers.ScanMarkersContent (0 ms)
+3: [ RUN      ] Markers.NoValidSampleDeletesPointsAndNearest
+3: [       OK ] Markers.NoValidSampleDeletesPointsAndNearest (0 ms)
+3: [ RUN      ] Markers.ExpiredMarkersClearEverything
+3: [       OK ] Markers.ExpiredMarkersClearEverything (0 ms)
+3: [----------] 4 tests from Markers (0 ms total)
+3: 
+3: [----------] Global test environment tear-down
+3: [==========] 4 tests from 1 test suite ran. (0 ms total)
+3: [  PASSED  ] 4 tests.
+3: -- run_test.py: return code 0
+3: -- run_test.py: inject classname prefix into gtest result file '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_marker_builder.gtest.xml'
+3: -- run_test.py: verify result file '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_marker_builder.gtest.xml'
+3/6 Test #3: test_marker_builder ..............   Passed    0.04 sec
+test 4
+    Start 4: test_scan_schema
+
+4: Test command: /usr/bin/python3 "-u" "/opt/ros/jazzy/share/ament_cmake_test/cmake/run_test.py" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_scan_schema.xunit.xml" "--package-name" "radar_ros2_pc" "--output-file" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/ament_cmake_pytest/test_scan_schema.txt" "--append-env" "PYTHONPATH=/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc" "--command" "python3" "-u" "-m" "pytest" "/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.py" "-o" "cache_dir=/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/ament_cmake_pytest/test_scan_schema/.cache" "--junit-xml=/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_scan_schema.xunit.xml" "--junit-prefix=radar_ros2_pc"
+4: Working Directory: /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc
+4: Test timeout computed to be: 60
+4: -- run_test.py: extra environment variables to append:
+4:  - PYTHONPATH+=/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc
+4: -- run_test.py: invoking following command in '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc':
+4:  - python3 -u -m pytest /home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_scan_schema.py -o cache_dir=/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/ament_cmake_pytest/test_scan_schema/.cache --junit-xml=/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_scan_schema.xunit.xml --junit-prefix=radar_ros2_pc
+4: ============================= test session starts ==============================
+4: platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
+4: cachedir: build/radar_ros2_pc/ament_cmake_pytest/test_scan_schema/.cache
+4: rootdir: /home/linux/radar-ros2/pc/ros2_ws
+4: plugins: ament-xmllint-0.17.5, launch-testing-ros-0.26.13, ament-copyright-0.17.5, launch-testing-3.4.13, ament-flake8-0.17.5, ament-pep257-0.17.5, ament-lint-0.17.5, cov-4.1.0, colcon-core-0.21.3
+4: collected 17 items
+4: 
+4: ../../src/radar_ros2_pc/test/test_scan_schema.py .................       [100%]
+4: 
+4: - generated xml file: /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_scan_schema.xunit.xml -
+4: ============================== 17 passed in 0.02s ==============================
+4: -- run_test.py: return code 0
+4: -- run_test.py: verify result file '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_scan_schema.xunit.xml'
+4/6 Test #4: test_scan_schema .................   Passed    0.27 sec
+test 5
+    Start 5: test_pipeline
+
+5: Test command: /usr/bin/python3 "-u" "/opt/ros/jazzy/share/ament_cmake_test/cmake/run_test.py" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_pipeline.xunit.xml" "--package-name" "radar_ros2_pc" "--output-file" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/launch_test/test_pipeline.txt" "--command" "/usr/bin/python3" "-m" "launch_testing.launch_test" "/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_pipeline.launch.py" "--junit-xml=/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_pipeline.xunit.xml" "--package-name=radar_ros2_pc"
+5: Working Directory: /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc
+5: Test timeout computed to be: 120
+5: -- run_test.py: invoking following command in '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc':
+5:  - /usr/bin/python3 -m launch_testing.launch_test /home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_pipeline.launch.py --junit-xml=/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_pipeline.xunit.xml --package-name=radar_ros2_pc
+5: [INFO] [launch]: All log files can be found below /home/linux/.ros/log/2026-12-01-22-04-08-967616-DESKTOP-GTBJUB3-523
+5: [INFO] [launch]: Default logging verbosity is set to INFO
+5: [INFO] [mock_radar_server-1]: process started with pid [530]
+5: [INFO] [radar_ws_receiver-2]: process started with pid [531]
+5: [INFO] [obstacle_monitor-3]: process started with pid [532]
+5: [mock_radar_server-1] [mock] serving scenario 'approaching' on ws://127.0.0.1:18801/radar every 0.25 s
+5: [obstacle_monitor-3] [INFO] [1796130249.086025465] [obstacle_monitor]: CSV logging to /tmp/radar_pipeline_test_bcyqiujt/radar_raw_20261201-220409.csv and /tmp/radar_pipeline_test_bcyqiujt/radar_summary_20261201-220409.csv
+5: [obstacle_monitor-3] [INFO] [1796130249.093942209] [obstacle_monitor]: Thresholds: DANGER <= 0.50 m, WARNING <= 1.00 m, hysteresis 0.05 m; approach: 2 decreases >= 0.05 m; history 10 scans; timeout 2.0 s
+5: test_end_to_end (radar_ros2_pc.TestPipeline.test_end_to_end) ... [mock_radar_server-1] [mock] client connected (1)
+5: [radar_ws_receiver-2] [INFO] [1796130249.199998549] [radar_ws_receiver]: Receiving radar stream from ws://127.0.0.1:18801/radar (data timeout 2.0 s)
+5: [radar_ws_receiver-2] [INFO] [1796130249.200353213] [radar_ws_receiver]: Connected to ws://127.0.0.1:18801/radar
+5: [radar_ws_receiver-2] [INFO] [1796130249.200656046] [radar_ws_receiver]: Server hello: radar-ros2 MOCK (no UNO Q) session=mock-20261201T220409 geometry=11 samples from -75 deg step 15 deg
+5: [obstacle_monitor-3] [INFO] [1796130249.266557548] [obstacle_monitor]: Receiver connection: UNKNOWN -> CONNECTED
+5: [radar_ws_receiver-2] [INFO] [1796130249.292685845] [radar_ws_receiver]: Published /scan #2: 11/11 valid
+5: [obstacle_monitor-3] [INFO] [1796130249.292788660] [obstacle_monitor]: Risk UNKNOWN -> SAFE (min 1.480 m)
+5: [mock_radar_server-1] [mock] injecting fault 'wrong_count' on scan 3
+5: [radar_ws_receiver-2] [WARN] [1796130249.543133776] [radar_ws_receiver]: Rejected message (sample_count): geometry.count=11 sample_count=10 len(samples)=10, expected 11
+5: [radar_ws_receiver-2] [INFO] [1796130249.793476301] [radar_ws_receiver]: Published /scan #4: 11/11 valid
+5: [radar_ws_receiver-2] [INFO] [1796130250.043975625] [radar_ws_receiver]: Published /scan #5: 11/11 valid
+5: [obstacle_monitor-3] [WARN] [1796130250.044462396] [obstacle_monitor]: APPROACHING at +0 deg: 1.48 m -> 1.12 m over 2 scans
+5: [mock_radar_server-1] [mock] injecting fault 'out_of_order' on scan 6
+5: [obstacle_monitor-3] [INFO] [1796130250.294270421] [obstacle_monitor]: Risk SAFE -> WARNING (min 1.000 m)
+5: [mock_radar_server-1] [mock] injecting fault 'duplicate' on scan 9
+5: [obstacle_monitor-3] [INFO] [1796130251.546637868] [obstacle_monitor]: Risk WARNING -> DANGER (min 0.400 m)
+5: [mock_radar_server-1] [mock] injecting fault 'incomplete' on scan 12
+5: [obstacle_monitor-3] [INFO] [1796130252.047879611] [obstacle_monitor]: Approach APPROACHING -> NOT_APPROACHING
+5: [mock_radar_server-1] [mock] injecting fault 'angle_mismatch' on scan 15
+5: [radar_ws_receiver-2] [WARN] [1796130252.548614157] [radar_ws_receiver]: Rejected message (angle_mismatch): sample 4: angle -8 deg, expected -15 deg
+5: [obstacle_monitor-3] [INFO] [1796130252.799361090] [obstacle_monitor]: Risk DANGER -> SAFE (min 1.480 m)
+5: [mock_radar_server-1] [mock] injecting fault 'wrong_count' on scan 18
+5: [obstacle_monitor-3] [WARN] [1796130253.550587083] [obstacle_monitor]: APPROACHING at +0 deg: 1.48 m -> 1.12 m over 2 scans
+5: [obstacle_monitor-3] [INFO] [1796130253.801029285] [obstacle_monitor]: Risk SAFE -> WARNING (min 1.000 m)
+5: [mock_radar_server-1] [mock] injecting fault 'out_of_order' on scan 21
+5: [mock_radar_server-1] [mock] injecting fault 'duplicate' on scan 24
+5: [radar_ws_receiver-2] [WARN] [1796130254.803324423] [radar_ws_receiver]: Rejected message (duplicate_scan_id): scan_id 24 <= last accepted 24 (session mock-20261201T220409)
+5: [obstacle_monitor-3] [INFO] [1796130255.053409542] [obstacle_monitor]: Risk WARNING -> DANGER (min 0.400 m)
+5: [mock_radar_server-1] [mock] injecting fault 'incomplete' on scan 27
+5: [obstacle_monitor-3] [INFO] [1796130255.554357772] [obstacle_monitor]: Approach APPROACHING -> NOT_APPROACHING
+5: [obstacle_monitor-3] [INFO] [1796130256.055131659] [obstacle_monitor]: Risk DANGER -> SAFE (min 1.600 m)
+5: [mock_radar_server-1] [mock] injecting fault 'angle_mismatch' on scan 30
+5: [obstacle_monitor-3] [WARN] [1796130256.806704700] [obstacle_monitor]: APPROACHING at +0 deg: 1.60 m -> 1.24 m over 2 scans
+5: [mock_radar_server-1] [mock] injecting fault 'wrong_count' on scan 33
+5: [radar_ws_receiver-2] [WARN] [1796130257.057256385] [radar_ws_receiver]: Rejected message (sample_count): geometry.count=11 sample_count=10 len(samples)=10, expected 11
+5: [obstacle_monitor-3] [INFO] [1796130257.307681586] [obstacle_monitor]: Risk SAFE -> WARNING (min 1.000 m)
+5: [mock_radar_server-1] [mock] injecting fault 'out_of_order' on scan 36
+5: [mock_radar_server-1] [mock] injecting fault 'duplicate' on scan 39
+5: [obstacle_monitor-3] [INFO] [1796130258.560515162] [obstacle_monitor]: Risk WARNING -> DANGER (min 0.400 m)
+5: [obstacle_monitor-3] [INFO] [1796130259.060825611] [obstacle_monitor]: Approach APPROACHING -> NOT_APPROACHING
+5: [mock_radar_server-1] [mock] injecting fault 'incomplete' on scan 42
+5: [obstacle_monitor-3] [INFO] [1796130259.561564213] [obstacle_monitor]: Risk DANGER -> SAFE (min 1.600 m)
+5: [mock_radar_server-1] [mock] injecting fault 'angle_mismatch' on scan 45
+5: [radar_ws_receiver-2] [WARN] [1796130260.062558843] [radar_ws_receiver]: Rejected message (angle_mismatch): sample 4: angle -8 deg, expected -15 deg
+5: [obstacle_monitor-3] [WARN] [1796130260.313061874] [obstacle_monitor]: APPROACHING at +0 deg: 1.60 m -> 1.24 m over 2 scans
+5: [mock_radar_server-1] [mock] injecting fault 'wrong_count' on scan 48
+5: [obstacle_monitor-3] [INFO] [1796130261.064350869] [obstacle_monitor]: Risk SAFE -> WARNING (min 0.880 m)
+5: ok
+5: 
+5: ----------------------------------------------------------------------
+5: Ran 1 test in 12.189s
+5: 
+5: OK
+5: [INFO] [obstacle_monitor-3]: sending signal 'SIGINT' to process[obstacle_monitor-3]
+5: [INFO] [radar_ws_receiver-2]: sending signal 'SIGINT' to process[radar_ws_receiver-2]
+5: [INFO] [mock_radar_server-1]: sending signal 'SIGINT' to process[mock_radar_server-1]
+5: [obstacle_monitor-3] [INFO] [1796130261.171899687] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+5: [mock_radar_server-1] [mock] client disconnected (0)
+5: [radar_ws_receiver-2] [WARN] [1796130261.173200040] [radar_ws_receiver]: Connection to ws://127.0.0.1:18801/radar lost: ConnectionClosedError(None, None, None)
+5: [radar_ws_receiver-2] Failed to publish log message to rosout: publisher's context is invalid, at ./src/rcl/publisher.c:423
+5: [INFO] [mock_radar_server-1]: process has finished cleanly [pid 530]
+5: [INFO] [obstacle_monitor-3]: process has finished cleanly [pid 532]
+5: [INFO] [radar_ws_receiver-2]: process has finished cleanly [pid 531]
+5: test_csv_files (radar_ros2_pc.TestCsvAfterShutdown.test_csv_files) ... ok
+5: test_exit_codes (radar_ros2_pc.TestCsvAfterShutdown.test_exit_codes) ... ok
+5: 
+5: ----------------------------------------------------------------------
+5: Ran 2 tests in 0.001s
+5: 
+5: OK
+5: -- run_test.py: return code 0
+5: -- run_test.py: verify result file '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_pipeline.xunit.xml'
+5/6 Test #5: test_pipeline ....................   Passed   12.79 sec
+test 6
+    Start 6: test_reconnect
+
+6: Test command: /usr/bin/python3 "-u" "/opt/ros/jazzy/share/ament_cmake_test/cmake/run_test.py" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_reconnect.xunit.xml" "--package-name" "radar_ros2_pc" "--output-file" "/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/launch_test/test_reconnect.txt" "--command" "/usr/bin/python3" "-m" "launch_testing.launch_test" "/home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_reconnect.launch.py" "--junit-xml=/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_reconnect.xunit.xml" "--package-name=radar_ros2_pc"
+6: Working Directory: /home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc
+6: Test timeout computed to be: 120
+6: -- run_test.py: invoking following command in '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc':
+6:  - /usr/bin/python3 -m launch_testing.launch_test /home/linux/radar-ros2/pc/ros2_ws/src/radar_ros2_pc/test/test_reconnect.launch.py --junit-xml=/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_reconnect.xunit.xml --package-name=radar_ros2_pc
+6: [INFO] [launch]: All log files can be found below /home/linux/.ros/log/2026-12-01-22-04-21-663330-DESKTOP-GTBJUB3-573
+6: [INFO] [launch]: Default logging verbosity is set to INFO
+6: test_disconnect_and_reconnect (radar_ros2_pc.TestReconnect.test_disconnect_and_reconnect) ... [INFO] [mock_radar_server-1]: process started with pid [579]
+6: [INFO] [radar_ws_receiver-2]: process started with pid [580]
+6: [INFO] [obstacle_monitor-3]: process started with pid [581]
+6: [obstacle_monitor-3] [INFO] [1796130261.697540088] [obstacle_monitor]: CSV logging to /tmp/radar_reconnect_test_5hkcsqh2/radar_raw_20261201-220421.csv and /tmp/radar_reconnect_test_5hkcsqh2/radar_summary_20261201-220421.csv
+6: [obstacle_monitor-3] [INFO] [1796130261.699939443] [obstacle_monitor]: Thresholds: DANGER <= 0.50 m, WARNING <= 1.00 m, hysteresis 0.05 m; approach: 2 decreases >= 0.05 m; history 10 scans; timeout 1.5 s
+6: [mock_radar_server-1] [mock] serving scenario 'stationary' on ws://127.0.0.1:18802/radar every 0.30 s
+6: [mock_radar_server-1] [mock] client connected (1)
+6: [obstacle_monitor-3] [INFO] [1796130261.845991962] [obstacle_monitor]: Receiver connection: UNKNOWN -> CONNECTED
+6: [radar_ws_receiver-2] [INFO] [1796130261.847803696] [radar_ws_receiver]: Receiving radar stream from ws://127.0.0.1:18802/radar (data timeout 1.5 s)
+6: [radar_ws_receiver-2] [INFO] [1796130261.848237136] [radar_ws_receiver]: Connected to ws://127.0.0.1:18802/radar
+6: [radar_ws_receiver-2] [INFO] [1796130261.848538574] [radar_ws_receiver]: Server hello: radar-ros2 MOCK (no UNO Q) session=mock-20261201T220421 geometry=11 samples from -75 deg step 15 deg
+6: [radar_ws_receiver-2] [INFO] [1796130262.023173301] [radar_ws_receiver]: Published /scan #2: 11/11 valid
+6: [obstacle_monitor-3] [INFO] [1796130262.023611967] [obstacle_monitor]: Risk UNKNOWN -> WARNING (min 0.900 m)
+6: [radar_ws_receiver-2] [INFO] [1796130262.323456209] [radar_ws_receiver]: Published /scan #3: 11/11 valid
+6: [radar_ws_receiver-2] [INFO] [1796130262.624363356] [radar_ws_receiver]: Published /scan #4: 11/11 valid
+6: [obstacle_monitor-3] [INFO] [1796130262.624967690] [obstacle_monitor]: Approach UNKNOWN -> NOT_APPROACHING
+6: [radar_ws_receiver-2] [WARN] [1796130266.529074295] [radar_ws_receiver]: No data from ws://127.0.0.1:18802/radar for 1.5 s; reconnecting
+6: [mock_radar_server-1] [mock] client disconnected (0)
+6: [mock_radar_server-1] [mock] simulating board outage for 4.0 s (cycle 1)
+6: [obstacle_monitor-3] [INFO] [1796130266.530868093] [obstacle_monitor]: Receiver connection: CONNECTED -> DISCONNECTED
+6: [obstacle_monitor-3] [WARN] [1796130266.530901546] [obstacle_monitor]: Data expired (connection DISCONNECTED): markers cleared, risk/approach UNKNOWN
+6: [obstacle_monitor-3] [INFO] [1796130269.985419777] [obstacle_monitor]: Receiver connection: DISCONNECTED -> CONNECTING
+6: [radar_ws_receiver-2] [WARN] [1796130269.985717141] [radar_ws_receiver]: Cannot connect to ws://127.0.0.1:18802/radar: ConnectionRefusedError(111, "Connect call failed ('127.0.0.1', 18802)"). Check that the App is running on the UNO Q, the IP is right and port 18802 is reachable.
+6: [obstacle_monitor-3] [INFO] [1796130269.985917814] [obstacle_monitor]: Receiver connection: CONNECTING -> DISCONNECTED
+6: [obstacle_monitor-3] [INFO] [1796130270.986813446] [obstacle_monitor]: Receiver connection: DISCONNECTED -> CONNECTING
+6: [obstacle_monitor-3] [INFO] [1796130270.987391931] [obstacle_monitor]: Receiver connection: CONNECTING -> DISCONNECTED
+6: [obstacle_monitor-3] [INFO] [1796130272.989995978] [obstacle_monitor]: Receiver connection: DISCONNECTED -> CONNECTING
+6: [obstacle_monitor-3] [INFO] [1796130272.990480175] [obstacle_monitor]: Receiver connection: CONNECTING -> DISCONNECTED
+6: [mock_radar_server-1] [mock] serving scenario 'stationary' on ws://127.0.0.1:18802/radar every 0.30 s
+6: [obstacle_monitor-3] [INFO] [1796130273.991599225] [obstacle_monitor]: Receiver connection: DISCONNECTED -> CONNECTING
+6: [mock_radar_server-1] [mock] client connected (1)
+6: [obstacle_monitor-3] [INFO] [1796130273.992509319] [obstacle_monitor]: Receiver connection: CONNECTING -> CONNECTED
+6: [radar_ws_receiver-2] [INFO] [1796130273.992548362] [radar_ws_receiver]: Connected to ws://127.0.0.1:18802/radar
+6: [radar_ws_receiver-2] [INFO] [1796130273.992839038] [radar_ws_receiver]: Server hello: radar-ros2 MOCK (no UNO Q) session=mock-20261201T220421 geometry=11 samples from -75 deg step 15 deg
+6: [obstacle_monitor-3] [INFO] [1796130274.090132734] [obstacle_monitor]: Analysis history reset (connection DISCONNECTED)
+6: [obstacle_monitor-3] [INFO] [1796130274.090171366] [obstacle_monitor]: Approach NOT_APPROACHING -> UNKNOWN
+6: [obstacle_monitor-3] [INFO] [1796130274.691122651] [obstacle_monitor]: Approach UNKNOWN -> NOT_APPROACHING
+6: [radar_ws_receiver-2] [WARN] [1796130278.296353502] [radar_ws_receiver]: No data from ws://127.0.0.1:18802/radar for 1.5 s; reconnecting
+6: [mock_radar_server-1] [mock] client disconnected (0)
+6: [mock_radar_server-1] [mock] simulating board outage for 4.0 s (cycle 2)
+6: [obstacle_monitor-3] [INFO] [1796130278.297132521] [obstacle_monitor]: Receiver connection: CONNECTED -> DISCONNECTED
+6: [obstacle_monitor-3] [WARN] [1796130278.297152643] [obstacle_monitor]: Data expired (connection DISCONNECTED): markers cleared, risk/approach UNKNOWN
+6: [obstacle_monitor-3] [INFO] [1796130278.798341334] [obstacle_monitor]: Receiver connection: DISCONNECTED -> CONNECTING
+6: [obstacle_monitor-3] [INFO] [1796130278.798606944] [obstacle_monitor]: Receiver connection: CONNECTING -> DISCONNECTED
+6: [obstacle_monitor-3] [INFO] [1796130280.801069613] [obstacle_monitor]: Receiver connection: DISCONNECTED -> CONNECTING
+6: [obstacle_monitor-3] [INFO] [1796130280.801599268] [obstacle_monitor]: Receiver connection: CONNECTING -> DISCONNECTED
+6: [mock_radar_server-1] [mock] serving scenario 'stationary' on ws://127.0.0.1:18802/radar every 0.30 s
+[Processing: radar_ros2_pc]
+6: [obstacle_monitor-3] [INFO] [1796130282.804191191] [obstacle_monitor]: Receiver connection: DISCONNECTED -> CONNECTING
+6: [mock_radar_server-1] [mock] client connected (1)
+6: [radar_ws_receiver-2] [INFO] [1796130282.805144197] [radar_ws_receiver]: Connected to ws://127.0.0.1:18802/radar
+6: [radar_ws_receiver-2] [INFO] [1796130282.805453328] [radar_ws_receiver]: Server hello: radar-ros2 MOCK (no UNO Q) session=mock-20261201T220421 geometry=11 samples from -75 deg step 15 deg
+6: [obstacle_monitor-3] [INFO] [1796130282.805173984] [obstacle_monitor]: Receiver connection: CONNECTING -> CONNECTED
+6: [obstacle_monitor-3] [INFO] [1796130282.901627230] [obstacle_monitor]: Analysis history reset (connection DISCONNECTED)
+6: [obstacle_monitor-3] [INFO] [1796130282.901674221] [obstacle_monitor]: Approach NOT_APPROACHING -> UNKNOWN
+6: [obstacle_monitor-3] [INFO] [1796130283.502686842] [obstacle_monitor]: Approach UNKNOWN -> NOT_APPROACHING
+6: [radar_ws_receiver-2] [WARN] [1796130287.106288266] [radar_ws_receiver]: No data from ws://127.0.0.1:18802/radar for 1.5 s; reconnecting
+6: [mock_radar_server-1] [mock] client disconnected (0)
+6: [mock_radar_server-1] [mock] simulating board outage for 4.0 s (cycle 3)
+6: [obstacle_monitor-3] [INFO] [1796130287.107997898] [obstacle_monitor]: Receiver connection: CONNECTED -> DISCONNECTED
+6: [obstacle_monitor-3] [WARN] [1796130287.108025266] [obstacle_monitor]: Data expired (connection DISCONNECTED): markers cleared, risk/approach UNKNOWN
+6: [obstacle_monitor-3] [INFO] [1796130287.608059997] [obstacle_monitor]: Receiver connection: DISCONNECTED -> CONNECTING
+6: [radar_ws_receiver-2] [WARN] [1796130287.608383886] [radar_ws_receiver]: Cannot connect to ws://127.0.0.1:18802/radar: ConnectionRefusedError(111, "Connect call failed ('127.0.0.1', 18802)"). Check that the App is running on the UNO Q, the IP is right and port 18802 is reachable.
+6: [obstacle_monitor-3] [INFO] [1796130287.608539783] [obstacle_monitor]: Receiver connection: CONNECTING -> DISCONNECTED
+6: ok
+6: 
+6: ----------------------------------------------------------------------
+6: Ran 1 test in 25.183s
+6: 
+6: OK
+6: disconnect at 4.8s, reconnect at 9.3s, 20 scans after; states=['CONNECTED', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'CONNECTING', 'CONNECTED', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'DISCONNECTED', 'CONNECTING', 'CONNECTED', 'DISCONNECTED', 'CONNECTING', 'DISCONNECTED', 'DISCONNECTED', 'DISCONNECTED']
+6: [INFO] [obstacle_monitor-3]: sending signal 'SIGINT' to process[obstacle_monitor-3]
+6: [INFO] [radar_ws_receiver-2]: sending signal 'SIGINT' to process[radar_ws_receiver-2]
+6: [INFO] [mock_radar_server-1]: sending signal 'SIGINT' to process[mock_radar_server-1]
+6: [obstacle_monitor-3] [INFO] [1796130289.816692698] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+6: [INFO] [mock_radar_server-1]: process has finished cleanly [pid 579]
+6: [INFO] [obstacle_monitor-3]: process has finished cleanly [pid 581]
+6: [INFO] [radar_ws_receiver-2]: process has finished cleanly [pid 580]
+6: test_csv_records_expiry (radar_ros2_pc.TestAfter.test_csv_records_expiry) ... ok
+6: test_exit_codes (radar_ros2_pc.TestAfter.test_exit_codes) ... ok
+6: 
+6: ----------------------------------------------------------------------
+6: Ran 2 tests in 0.000s
+6: 
+6: OK
+6: -- run_test.py: return code 0
+6: -- run_test.py: verify result file '/home/linux/radar-ros2/pc/ros2_ws/build/radar_ros2_pc/test_results/radar_ros2_pc/test_reconnect.xunit.xml'
+6/6 Test #6: test_reconnect ...................   Passed   26.48 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Label Time Summary:
+gtest          =   0.12 sec*proc (3 tests)
+launch_test    =  39.27 sec*proc (2 tests)
+pytest         =   0.27 sec*proc (1 test)
+
+Total Test time (real) =  39.66 sec
+Finished <<< radar_ros2_pc [39.7s]
+
+Summary: 1 package finished [39.8s]
+Summary: 51 tests, 0 errors, 0 failures, 0 skipped
+[radar-pc] ALL TESTS PASSED

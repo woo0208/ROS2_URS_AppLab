@@ -1,12 +1,7 @@
-// obstacle_monitor 노드 (PC에서 실행되는 ROS 2 분석 노드).
-//
-// 하는 일:
-//   1. /scan (거리 11칸)과 /radar/scan_info (스캔 번호·실패 이유 등 부가 정보)를 받습니다.
-//   2. 위험도(SAFE/WARNING/DANGER/UNKNOWN)와 접근 여부(APPROACHING 등)를 판단합니다.
-//   3. RViz2용 마커와 경고 토픽들을 발행합니다.
-//   4. 원본(raw)·요약(summary) CSV 파일 2개에 기록합니다.
-//   5. 연결이 끊기거나 3.5초 동안 데이터가 없으면 화면을 비우고 UNKNOWN으로 바꿉니다.
+// obstacle_monitor: subscribes to /scan and the board radar_node's per-scan metadata (/radar/scan_info)
+// and computes risk and approach, publishes RViz markers and alert topics, and logs raw + summary CSV.
 
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
@@ -139,6 +134,11 @@ public:
     style_.lifetime_s = declare_parameter("marker_lifetime_s", 3.0);
     style_.danger_m = p.danger_distance_m;
     style_.warning_m = p.warning_distance_m;
+    style_.history_size = p.history_size;
+    style_.show_rays = declare_parameter("show_diagnostic_rays", false);
+    // Empty: derived from the "server" string in /radar/scan_info (radar_node source:=MOCK / REPLAY).
+    source_label_param_ = declare_parameter("source_label", std::string(""));
+    style_.source_label = source_label_param_;
 
     // CSV 폴더: 비어 있으면 ~/radar_ros2_data, "~/" 로 시작하면 홈 폴더로 바꿈
     const bool csv_enabled = declare_parameter("csv_enabled", true);
@@ -172,7 +172,7 @@ public:
     conn_sub_ = create_subscription<std_msgs::msg::String>(
         "/radar/connection_status", rclcpp::QoS(1).reliable().transient_local(),
         [this](std_msgs::msg::String::ConstSharedPtr msg) { on_connection(msg->data); });
-    // 0.2초마다: 미뤄 둔 CSV 기록 처리 + 데이터 끊김(3.5초) 검사
+    // 0.2초마다: 미뤄 둔 CSV 기록 처리 + 데이터 끊김(scan_timeout_s) 검사
     timer_ = create_wall_timer(std::chrono::milliseconds(200), [this] { on_timer(); });
 
     // 첫 데이터가 오기 전까지는 "데이터 없음" 화면을 보여 줌
@@ -208,6 +208,7 @@ private:
     if (!scan.ranges.empty()) {
       style_.fov_min_rad = msg.angle_min;
       style_.fov_max_rad = msg.angle_min + msg.angle_increment * static_cast<double>(scan.ranges.size() - 1);
+      style_.sample_count = scan.ranges.size();
     }
 
     // ROS 메시지를 분석기 입력으로 옮긴 뒤 분석 실행
@@ -219,7 +220,7 @@ private:
     }
     log_transitions(result);
 
-    // 수신 노드는 /scan 과 /radar/scan_info 를 같은 시각으로 보내므로, 시각으로 둘을 짝지음
+    // 보드의 radar_node는 /scan 과 /radar/scan_info 를 같은 시각으로 보내므로, 시각으로 둘을 짝지음
     const int64_t stamp_ns = to_ns(msg.header.stamp);
     StatusInfo status{connection_, ""};
     auto info_it = infos_.find(stamp_ns);
@@ -242,6 +243,14 @@ private:
     if (msg.status.empty()) return;
     ScanInfo info;
     for (const auto &kv : msg.status.front().values) info.values[kv.key] = kv.value;
+    if (source_label_param_.empty()) {
+      const std::string label = source_label_for(info.get("server"));
+      if (label != style_.source_label) {
+        // /scan of this stamp may already be drawn without the label: show it right away.
+        style_.source_label = label;
+        markers_pub_->publish(source_label_markers(style_, msg.header.stamp, expired_ ? 0.0 : style_.lifetime_s));
+      }
+    }
     const int64_t stamp_ns = to_ns(msg.header.stamp);
     for (auto it = pending_.begin(); it != pending_.end(); ++it) {
       if (it->stamp_ns == stamp_ns) {
@@ -254,26 +263,39 @@ private:
     while (infos_.size() > 64) infos_.erase(infos_.begin());
   }
 
-  // 수신 노드의 연결 상태가 바뀌었을 때. CONNECTED 가 아니면 화면을 비우고 UNKNOWN으로
+  // 보드 radar_node의 연결 상태가 바뀌었을 때. CONNECTED 가 아니면 화면을 비우고 UNKNOWN으로
   void on_connection(const std::string &state) {
     if (state == connection_) return;
-    RCLCPP_INFO(get_logger(), "Receiver connection: %s -> %s", connection_.c_str(), state.c_str());
+    RCLCPP_INFO(get_logger(), "Board link (radar_node <-> MCU): %s -> %s", connection_.c_str(), state.c_str());
     connection_ = state;
-    if (state != "CONNECTED") {
+    if (state != "CONNECTED" && !expired_) {
       expire("connection " + state);
+    } else if (expired_) {
+      // Keep the NO DATA status in step with the link instead of showing a stale state.
+      publish_expired(state == "CONNECTED" ? "connected, waiting for /scan" : "connection " + state);
     }
   }
 
-  // 0.2초마다 실행: 1초 넘게 짝을 못 찾은 기록은 그냥 쓰고, 마지막 /scan 이 3.5초 넘게 지났으면 만료 처리
+  // 0.2초마다 실행: 1초 넘게 짝을 못 찾은 기록은 그냥 쓰고, 마지막 /scan 이 scan_timeout_s(기본 4.5초, 측량 모드 12초) 넘게 지났으면 만료 처리
   void on_timer() {
     flush_pending(false);
     if (!expired_ && last_scan_time_ && (now() - *last_scan_time_).seconds() > scan_timeout_s_) {
       expire("no /scan for " + fixed(scan_timeout_s_, 1) + " s");
+    } else if (expired_ && (now() - last_expired_publish_).seconds() > 1.0) {
+      // Re-send guides + NO DATA (without DELETEALL) so an RViz started later still shows them.
+      markers_pub_->publish(build_expired_markers(style_, expired_reason_, connection_, now(), false));
+      last_expired_publish_ = now();
     }
   }
 
-  // 데이터 만료 처리: 분석 초기화, "NO DATA" 화면, UNKNOWN 경고 발행, 요약 CSV에 data_expired 줄 기록
-  // (오래된 화면을 보고 "지금도 안전하다"고 오해하지 않게 하기 위함)
+  static std::string source_label_for(const std::string &server) {
+    std::string upper = server;
+    for (auto &c : upper) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    if (upper.find("REPLAY") != std::string::npos) return "RECORDED REPLAY";
+    if (upper.find("MOCK") != std::string::npos) return "MOCK DATA";
+    return "";
+  }
+
   void expire(const std::string &reason) {
     if (expired_) return;
     expired_ = true;
@@ -292,7 +314,9 @@ private:
 
   // 데이터 없음 화면 발행
   void publish_expired(const std::string &reason) {
-    markers_pub_->publish(build_expired_markers(style_, reason, now()));
+    expired_reason_ = reason;
+    last_expired_publish_ = now();
+    markers_pub_->publish(build_expired_markers(style_, reason, connection_, last_expired_publish_));
   }
 
   // 위험도·접근 상태가 "바뀔 때만" 로그를 남김 (매 스캔마다 남기면 로그가 너무 많아짐)
@@ -372,7 +396,7 @@ private:
     }
   }
 
-  // CSV 기록: 원본 파일에는 칸마다 1줄(11줄), 요약 파일에는 스캔당 1줄
+  // CSV 기록: 원본 파일에는 칸마다 1줄(15도 모드 11줄, 측량 모드 51줄), 요약 파일에는 스캔당 1줄
   void write_records(const PendingRecord &rec, const ScanInfo *info) {
     if (!raw_csv_ || !summary_csv_) return;
     const auto &r = rec.result;
@@ -409,6 +433,9 @@ private:
   // --- 노드가 기억하는 상태 ---
   std::unique_ptr<ObstacleAnalyzer> analyzer_;
   MarkerStyle style_;
+  std::string source_label_param_;
+  std::string expired_reason_;
+  rclcpp::Time last_expired_publish_{0, 0, RCL_ROS_TIME};
   double scan_timeout_s_ = 3.5;
   std::unique_ptr<AsyncCsvWriter> raw_csv_;
   std::unique_ptr<AsyncCsvWriter> summary_csv_;

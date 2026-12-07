@@ -1,32 +1,37 @@
 // radar-ros2 MCU 펌웨어 (Arduino UNO Q 안의 STM32 칩, Zephyr 운영체제에서 동작).
 //
-// 하는 일:
-//   1. SG90 서보를 -75도부터 +75도까지 15도씩 돌립니다 (한 바퀴에 11칸).
-//   2. 칸마다 HC-SR04 초음파 센서로 거리를 잽니다.
-//   3. 잰 값을 한 칸씩 바로 Bridge.notify() 로 Linux에 보냅니다.
-// 전원이 켜지면(setup) 바로 스캔을 시작하고, Linux나 네트워크를 절대 기다리지 않습니다.
-// 받는 쪽이 없으면 메시지는 그냥 버려질 뿐 스캔은 계속됩니다.
+// Sweeps an SG90 servo from -75 deg to +75 deg in RADAR_STEP_DEG steps (radar_config.h: 15 deg =
+// 11 samples for monitoring, 3 deg = 51 samples for survey mode) and pings an
+// HC-SR04 at every step. Scanning starts in setup() and never waits for Linux or the network.
+//
+// Completed scans are served through PROJECT01's polling RPC (urs_radar_scan / urs_radar_read,
+// see urs_rpc.hpp). The board-side ROS 2 node (board/) reads them over the Arduino Router and
+// publishes /scan over Wi-Fi/DDS. Nothing is pushed: if nobody polls, scans are just replaced.
 
 #include <Arduino.h>
 #include <Arduino_HardwareServo.h>
 #include <Arduino_RouterBridge.h>
 
-#include <array>
-
 #include "radar_config.h"
 #include "radar_protocol.h"
+#include "urs_rpc.hpp"
 
 namespace {
 namespace cfg = radar_config;
 using radar::SampleStatus;
 
-// 지금 스캔이 어느 단계인지: 측정 중 / 시작 위치로 돌아가는 중 / 서보 고장
+static_assert(urs::kCount == cfg::kSampleCount && urs::kGeometry.start() == cfg::kStartDeg &&
+                  urs::kGeometry.step_deg == cfg::kStepDeg,
+              "URS RPC geometry must match the scan geometry");
+static_assert(radar::min_range_mm == cfg::kMinRangeMm && radar::max_range_mm == cfg::kMaxRangeMm,
+              "URS RPC range limits must match the firmware");
+urs::ScanSnapshotServer urs_server;
+
 enum class Phase : int32_t { kMeasuring = 0, kReturning = 1, kServoFault = 2 };
 
 HardwareServo servo;
 bool servo_ok = false;
 Phase phase = Phase::kReturning;
-uint32_t scan_id = 1;            // MCU가 매기는 스캔 번호. MCU가 재시작하면 1부터 다시 시작
 uint32_t scans_completed = 0;
 int next_index = 0;
 uint32_t moved_at_ms = 0;
@@ -34,8 +39,6 @@ uint32_t last_ping_ms = 0;
 bool pinged_once = false;
 uint32_t scan_first_ping_ms = 0;
 uint32_t prev_scan_first_ping_ms = 0;
-uint32_t last_heartbeat_ms = 0;
-int32_t last_status = radar::kOk;
 
 // 초음파 측정 1회의 결과: 상태(정상/실패 이유)와 반사 신호 길이(마이크로초)
 struct EchoResult {
@@ -98,65 +101,30 @@ int32_t echo_to_mm(uint32_t echo_us) {
   return static_cast<int32_t>((static_cast<uint64_t>(echo_us) * 343u + 1000u) / 2000u);
 }
 
-// 측정 1칸을 Linux로 보냅니다. 실패한 칸은 거리를 0으로 보내지만, 상태 코드가 함께 가므로
-// Linux 쪽에서 "거리 없음(null)"으로 바꿔 처리합니다.
-void send_sample(int index, SampleStatus status, uint32_t echo_us, uint32_t sample_ms) {
+void record_sample(int index, SampleStatus status, uint32_t echo_us, uint32_t sample_ms) {
   const int32_t distance_mm = status == radar::kOk ? echo_to_mm(echo_us) : 0;
-  last_status = status;
-  Bridge.notify(radar::kSampleMethod, static_cast<int32_t>(scan_id), static_cast<int32_t>(index),
-                static_cast<int32_t>(cfg::angle_deg(index)), distance_mm, static_cast<int32_t>(status),
-                static_cast<int32_t>(echo_us), static_cast<int32_t>(sample_ms - scan_first_ping_ms));
+  urs_server.add_sample(index, status, distance_mm, sample_ms - scan_first_ping_ms);
 }
 
-// 스캔 1회(11칸)가 끝났음을 알립니다. 한 번 훑는 데 걸린 시간과 스캔 주기도 함께 보냅니다.
+// 스캔 1회가 끝났음을 기록합니다. 한 번 훑는 데 걸린 시간과 스캔 주기도 함께 저장하고,
+// 보드의 radar_node가 RPC(urs_radar_scan / urs_radar_read)로 가져갑니다.
 void finish_scan(uint32_t now) {
-  const int32_t sweep_ms = static_cast<int32_t>(now - scan_first_ping_ms);
-  const int32_t period_ms =
-      scans_completed > 0 ? static_cast<int32_t>(scan_first_ping_ms - prev_scan_first_ping_ms) : 0;
-  Bridge.notify(radar::kScanDoneMethod, static_cast<int32_t>(scan_id),
-                static_cast<int32_t>(cfg::kSampleCount), sweep_ms, period_ms);
+  const uint32_t period_ms = scans_completed > 0 ? scan_first_ping_ms - prev_scan_first_ping_ms : 0;
+  urs_server.complete_scan(scan_first_ping_ms, now, period_ms);
   prev_scan_first_ping_ms = scan_first_ping_ms;
   ++scans_completed;
-  scan_id = scan_id >= 0x7ffffffeu ? 1 : scan_id + 1;
   next_index = 0;
 }
 
-// Linux가 시작할 때 한 번 호출합니다. 펌웨어의 각도·핀·시간 설정을 돌려줘서
-// Linux가 "MCU와 연결이 잘 됐고 설정이 맞는지" 확인할 수 있게 합니다.
-std::array<int32_t, radar::kConfigFields> get_config() {
-  std::array<int32_t, radar::kConfigFields> c{};
-  c[radar::kCfgProtocolVersion] = radar::kProtocolVersion;
-  c[radar::kCfgStartDeg] = cfg::kStartDeg;
-  c[radar::kCfgStepDeg] = cfg::kStepDeg;
-  c[radar::kCfgCount] = cfg::kSampleCount;
-  c[radar::kCfgMinRangeMm] = cfg::kMinRangeMm;
-  c[radar::kCfgMaxRangeMm] = cfg::kMaxRangeMm;
-  c[radar::kCfgSettleMs] = cfg::kSettleMs;
-  c[radar::kCfgReturnMs] = cfg::kReturnMs;
-  c[radar::kCfgPingIntervalMs] = cfg::kPingIntervalMs;
-  c[radar::kCfgEchoRiseTimeoutUs] = cfg::kEchoRiseTimeoutUs;
-  c[radar::kCfgEchoWidthTimeoutUs] = cfg::kEchoWidthTimeoutUs;
-  c[radar::kCfgServoOk] = servo_ok ? 1 : 0;
-  c[radar::kCfgTrigPin] = cfg::kTrigPin;
-  c[radar::kCfgEchoPin] = cfg::kEchoPin;
-  c[radar::kCfgServoPin] = cfg::kServoPin;
-  c[radar::kCfgUptimeMs] = static_cast<int32_t>(millis());
-  c[radar::kCfgScansCompleted] = static_cast<int32_t>(scans_completed);
-  return c;
-}
+// PROJECT01 polling RPC for the board-side ROS 2 node (runs in the main loop: provide_safe).
+radar::Metadata urs_scan_status(int32_t id) { return urs_server.scan_status(id, millis()); }
+radar::Chunk urs_read_samples(int32_t id, int32_t first) { return urs_server.read_samples(id, first); }
 
 // 스캔을 한 걸음씩 진행합니다. loop()에서 계속 불리며, 기다릴 시간이 안 됐으면 바로 돌아갑니다.
-// (delay()로 멈춰 기다리지 않기 때문에 그 사이에도 1초 "살아 있음" 신호를 보낼 수 있습니다.)
+// (delay()로 오래 멈추지 않으므로 loop()가 계속 돌고, 보드의 RPC 요청에도 바로 답할 수 있습니다.)
 void scan_step(uint32_t now) {
   if (phase == Phase::kServoFault) {
-    // 서보가 없을 때: 측정은 못 하지만 "서보 고장" 스캔을 계속 보내서 PC 화면에 고장이 표시되게 합니다.
-    if (now - scan_first_ping_ms >= cfg::kServoFaultScanMs) {
-      scan_first_ping_ms = now;
-      for (int i = 0; i < cfg::kSampleCount; ++i) {
-        send_sample(i, radar::kServoFault, 0, now);
-      }
-      finish_scan(now);
-    }
+    // No servo: nothing is measured; urs_radar_scan answers servo_fault, which radar_node reports.
     return;
   }
 
@@ -173,13 +141,13 @@ void scan_step(uint32_t now) {
     scan_first_ping_ms = now;
   }
 
-  // 거리를 재고 결과를 바로 Linux로 보냄
+  // 거리를 재고 결과를 이번 스캔에 기록 (보드의 radar_node가 RPC로 가져감)
   const EchoResult echo = read_echo();
   last_ping_ms = now;
   pinged_once = true;
-  send_sample(next_index, echo.status, echo.echo_us, now);
+  record_sample(next_index, echo.status, echo.echo_us, now);
 
-  // 아직 칸이 남았으면 15도 이동, 11칸을 다 쟀으면 -75도로 돌아가며 스캔 완료 알림
+  // 아직 칸이 남았으면 다음 각도(kStepDeg)로 이동, 마지막 칸까지 쟀으면 -75도로 돌아가며 스캔 완료 처리
   if (++next_index < cfg::kSampleCount) {
     move_servo(cfg::angle_deg(next_index));
   } else {
@@ -190,7 +158,7 @@ void scan_step(uint32_t now) {
 }
 }  // namespace
 
-// 전원이 켜지면 한 번 실행: 핀 설정, 서보 연결, Bridge 시작. 이후 곧바로 스캔이 시작됩니다.
+// 전원이 켜지면 한 번 실행: 핀 설정, 서보 연결, Bridge 시작(RPC 등록). 이후 곧바로 스캔이 시작됩니다.
 void setup() {
   pinMode(cfg::kTrigPin, OUTPUT);
   digitalWrite(cfg::kTrigPin, LOW);
@@ -205,21 +173,22 @@ void setup() {
     phase = Phase::kServoFault;
   }
 
+  urs_server.set_servo_ok(servo_ok);
   Bridge.begin();
-  Bridge.provide_safe(radar::kGetConfigMethod, get_config);
+  Bridge.provide_safe(radar::scan_method, urs_scan_status);
+  Bridge.provide_safe(radar::read_method, urs_read_samples);
   Monitor.begin();
-  Monitor.println(servo_ok ? "radar-ros2: servo attached, scanning -75..+75 deg / 15 deg"
-                           : "radar-ros2: SERVO ATTACH FAILED on D9, sending servo_fault samples");
+  if (servo_ok) {
+    Monitor.print("radar-ros2: servo attached, scanning -75..+75 deg / ");
+    Monitor.print(cfg::kStepDeg);
+    Monitor.println(" deg (URS RPC)");
+  } else {
+    Monitor.println("radar-ros2: SERVO ATTACH FAILED on D9, urs_radar_scan reports servo_fault");
+  }
 }
 
-// 계속 반복 실행: 스캔을 한 걸음 진행하고, 1초마다 "살아 있음" 신호를 보냅니다.
+// 계속 반복 실행: 스캔을 한 걸음 진행합니다. 보드의 RPC 요청은 이 반복 사이에 처리됩니다.
 void loop() {
-  const uint32_t now = millis();
-  scan_step(now);
-  if (now - last_heartbeat_ms >= cfg::kHeartbeatMs) {
-    last_heartbeat_ms = now;
-    Bridge.notify(radar::kHeartbeatMethod, static_cast<int32_t>(now), static_cast<int32_t>(scans_completed),
-                  static_cast<int32_t>(servo_ok ? 1 : 0), last_status);
-  }
+  scan_step(millis());
   delay(1);
 }

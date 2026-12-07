@@ -1,0 +1,22 @@
+# Sanitizer builds (colcon, separate build dirs outside the repo, -DCMAKE_BUILD_TYPE=RelWithDebInfo), final code
+asan build rc=0
+tsan build rc=0
+ASan+UBSan test_scan_schema rc=0 [  PASSED  ] 15 tests. 
+ASan+UBSan test_ws_client rc=0 [  PASSED  ] 16 tests. 
+ASan+UBSan test_marker_builder rc=0 [  PASSED  ] 14 tests. 
+ASan+UBSan test_obstacle_analysis rc=0 [  PASSED  ] 13 tests. 
+ASan+UBSan test_csv_writer rc=0 [  PASSED  ] 5 tests. 
+ASan+UBSan (no leak check: uninstrumented DDS) test_receiver_node rc=0 [  PASSED  ] 11 tests. 
+no ASan/UBSan reports
+TSan test_ws_client with default ASLR: 'FATAL: ThreadSanitizer: unexpected memory mapping' (GCC 13 TSan runtime vs. kernel ASLR entropy, tool limitation, no test executed)
+TSan test_ws_client (setarch -R, ASLR off) run 1: [  PASSED  ] 16 tests. data races reported: 0
+TSan test_ws_client (setarch -R, ASLR off) run 2: [  PASSED  ] 16 tests. data races reported: 0
+TSan test_ws_client (setarch -R, ASLR off) run 3: [  PASSED  ] 16 tests. data races reported: 0
+
+# Repeated runs (normal build)
+test_ws_client x5 rc=0 passed=5 failed=0
+test_receiver_node x3 rc=0 passed=3 failed=0
+test_receiver_node --gtest_repeat=3 (after final harness fix): 3/3 passed
+test_ws_client --gtest_repeat=3: 3/3 passed
+
+# Ctrl-C (SIGINT to the process group, as a terminal sends it) via scripts/run_pc.sh --no-rviz

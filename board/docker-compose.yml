@@ -1,0 +1,40 @@
+# UNO Q Debian: board-side ROS 2 Jazzy /scan publisher (PROJECT01 radar_node) for the external PC over
+# Wi-Fi/DDS. Use it through scripts/board_ros2.sh while the App runs in App Lab (it keeps the MCU sketch running).
+x-radar-common: &radar-common
+  # Own image name: an existing PROJECT01 image (ros2-urs:jazzy) on the board is left untouched.
+  image: radar-ros2-board:jazzy
+  build:
+    context: ..
+    dockerfile: board/Dockerfile
+  # DDS discovery and data go through the board's Wi-Fi interface.
+  network_mode: host
+  ipc: host
+  init: true
+  user: "${RADAR_UID:-0}:${RADAR_GID:-0}"
+  environment:
+    ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-0}"
+    # Jazzy discovery settings; ROS_LOCALHOST_ONLY is not passed into the container.
+    ROS_AUTOMATIC_DISCOVERY_RANGE: "${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}"
+    ROS_STATIC_PEERS: "${ROS_STATIC_PEERS:-}"
+    RMW_IMPLEMENTATION: "${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
+    ROS_HOME: /tmp/ros
+  volumes:
+    - ./data:/data
+
+services:
+  radar:
+    <<: *radar-common
+    group_add:
+      - "${RADAR_ROUTER_GID:-0}"
+    volumes:
+      - ./data:/data
+      - type: bind
+        source: "${RADAR_ROUTER_SOCKET:-/var/run/arduino-router.sock}"
+        target: /run/arduino-router.sock
+        read_only: true
+        bind:
+          create_host_path: false
+  radar-mock:
+    <<: *radar-common
+    profiles: [mock]
+    command: ["ros2", "run", "ultrasonic_radar", "radar_node", "--ros-args", "-p", "mock:=true"]

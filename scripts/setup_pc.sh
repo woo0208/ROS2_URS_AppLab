@@ -10,12 +10,16 @@ CHECK_ONLY=0
 
 . /etc/os-release
 [ "${VERSION_CODENAME:-}" = "noble" ] || echo "WARNING: expected Ubuntu 24.04 (noble), found ${PRETTY_NAME:-unknown}" >&2
-if grep -qi microsoft /proc/version 2>/dev/null; then info "WSL2 detected (default NAT networking is sufficient)"; fi
+if grep -qi microsoft /proc/version 2>/dev/null; then
+  info "WSL2 detected: --mock/--replay work in any networking mode; live DDS from the UNO Q needs mirrored networking"
+fi
 
-PKGS=(build-essential cmake python3-colcon-common-extensions python3-websockets python3-pytest
-      ros-jazzy-ros-base ros-jazzy-rviz2 ros-jazzy-sensor-msgs ros-jazzy-visualization-msgs
-      ros-jazzy-diagnostic-msgs ros-jazzy-ament-cmake-gtest ros-jazzy-ament-cmake-pytest
-      ros-jazzy-launch-testing-ament-cmake ros-jazzy-launch-testing-ros)
+# obstacle_monitor (rclcpp) + the board package that is also built on the PC for --mock/--replay and
+# the tests (radar_node, mcu_sim: msgpack-cxx; laser_geometry for the PROJECT01 tests).
+PKGS=(build-essential cmake libmsgpack-cxx-dev python3-colcon-common-extensions python3-pytest python3-yaml
+      ros-jazzy-ros-base ros-jazzy-rviz2 ros-jazzy-sensor-msgs ros-jazzy-visualization-msgs ros-jazzy-diagnostic-msgs
+      ros-jazzy-tf2-ros ros-jazzy-ament-cmake-gtest ros-jazzy-ament-cmake-pytest
+      ros-jazzy-launch-testing-ament-cmake ros-jazzy-launch-testing-ros ros-jazzy-laser-geometry)
 
 missing=()
 for p in "${PKGS[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
